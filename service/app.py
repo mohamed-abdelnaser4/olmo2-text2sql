@@ -2,7 +2,7 @@
 
 The GGUF model is NOT baked into the image. On start-up this process launches:
 
-    llama-server -hf <HF_REPO>:<HF_QUANT> -c 4096 --parallel 1
+    llama-server -hf <HF_REPO>:<HF_QUANT> -c 4096 --parallel 1 --cache-ram 0
 
 so llama.cpp downloads the Q5_K_M GGUF from Hugging Face into LLAMA_CACHE and
 serves exactly one slot with the full 4,096-token window. /health returns 200
@@ -113,6 +113,10 @@ class LlamaServer:
             str(LLAMA_INTERNAL_PORT),
             "--alias",
             MODEL_LABEL,
+            # Disable llama.cpp's default 8 GiB host-RAM prompt cache so the
+            # 8 GiB container cannot be exhausted by cached prompts over time.
+            "--cache-ram",
+            "0",
         ]
         env = os.environ.copy()
         env["LLAMA_CACHE"] = LLAMA_CACHE
