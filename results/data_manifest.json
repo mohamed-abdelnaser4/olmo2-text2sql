@@ -1,0 +1,411 @@
+{
+  "dataset": "gretelai/synthetic_text_to_sql",
+  "dataset_revision": "740ab236e64503fba51be1101df7a1be83bf455d",
+  "base_model": "unsloth/OLMo-2-0425-1B-Instruct",
+  "base_model_revision": "614e28057b8f25c2088c818ce761fedb3315d5cf",
+  "seed": 3407,
+  "max_seq_length": 2048,
+  "context_limit": 4096,
+  "git_commit": null,
+  "render_mode_for_filtering": "fast",
+  "fast_render_mismatch_examples": [],
+  "cleaning_rule": "train row kept only if sql_context builds with sqlite3.executescript and the gold SQL executes with sqlite3.execute/fetchmany in an in-memory SQLite database; no dialect transpilation or repair; test split is never cleaned",
+  "counts": {
+    "train_split_rows": 100000,
+    "test_split_rows": 5851,
+    "dropped_train_rows_duplicating_test": 0,
+    "sqlite_clean_train_rows": 76311,
+    "dropped_train_rows_not_sqlite_clean": 23689,
+    "dropped_train_rows_over_max_seq_length": 0,
+    "clean_pool_rows_after_length_filter": 76311,
+    "training_rows": 10000,
+    "validation_rows": 500,
+    "validation_pool_rows_after_train_selection": 66311,
+    "train_val_overlap_pairs": 0,
+    "train_test_overlap_pairs": 0,
+    "val_test_overlap_pairs": 0
+  },
+  "sqlite_clean_pool_by_complexity": {
+    "CTEs": {
+      "train_rows": 273,
+      "sqlite_clean_rows": 16,
+      "sqlite_clean_share": 0.058608
+    },
+    "aggregation": {
+      "train_rows": 22015,
+      "sqlite_clean_rows": 16683,
+      "sqlite_clean_share": 0.757801
+    },
+    "basic SQL": {
+      "train_rows": 48466,
+      "sqlite_clean_rows": 40749,
+      "sqlite_clean_share": 0.840775
+    },
+    "multiple_joins": {
+      "train_rows": 2949,
+      "sqlite_clean_rows": 1647,
+      "sqlite_clean_share": 0.558494
+    },
+    "set operations": {
+      "train_rows": 1050,
+      "sqlite_clean_rows": 776,
+      "sqlite_clean_share": 0.739048
+    },
+    "single join": {
+      "train_rows": 14932,
+      "sqlite_clean_rows": 10046,
+      "sqlite_clean_share": 0.672783
+    },
+    "subqueries": {
+      "train_rows": 6719,
+      "sqlite_clean_rows": 4030,
+      "sqlite_clean_share": 0.599792
+    },
+    "window functions": {
+      "train_rows": 3596,
+      "sqlite_clean_rows": 2364,
+      "sqlite_clean_share": 0.657397
+    }
+  },
+  "allocation_method": "fixed per-sql_complexity targets (basic SQL 2,500; aggregation 2,200; single join 1,800; subqueries 1,400; window functions 1,000; multiple_joins 700; set operations 384; CTEs 16); within each complexity, proportional over sql_task_type using the largest-remainder method; strata with proportional quota < 0.5 get 0 rows; 500 validation rows sampled after training selection from the remaining SQLite-clean pool; seed 3407",
+  "complexity_allocation": [
+    {
+      "sql_complexity": "basic SQL",
+      "sqlite_clean_rows_before_length_filter": 40749,
+      "eligible_rows_after_length_filter": 40749,
+      "target_rows": 2500,
+      "sampled_rows": 2500
+    },
+    {
+      "sql_complexity": "aggregation",
+      "sqlite_clean_rows_before_length_filter": 16683,
+      "eligible_rows_after_length_filter": 16683,
+      "target_rows": 2200,
+      "sampled_rows": 2200
+    },
+    {
+      "sql_complexity": "single join",
+      "sqlite_clean_rows_before_length_filter": 10046,
+      "eligible_rows_after_length_filter": 10046,
+      "target_rows": 1800,
+      "sampled_rows": 1800
+    },
+    {
+      "sql_complexity": "subqueries",
+      "sqlite_clean_rows_before_length_filter": 4030,
+      "eligible_rows_after_length_filter": 4030,
+      "target_rows": 1400,
+      "sampled_rows": 1400
+    },
+    {
+      "sql_complexity": "window functions",
+      "sqlite_clean_rows_before_length_filter": 2364,
+      "eligible_rows_after_length_filter": 2364,
+      "target_rows": 1000,
+      "sampled_rows": 1000
+    },
+    {
+      "sql_complexity": "multiple_joins",
+      "sqlite_clean_rows_before_length_filter": 1647,
+      "eligible_rows_after_length_filter": 1647,
+      "target_rows": 700,
+      "sampled_rows": 700
+    },
+    {
+      "sql_complexity": "set operations",
+      "sqlite_clean_rows_before_length_filter": 776,
+      "eligible_rows_after_length_filter": 776,
+      "target_rows": 384,
+      "sampled_rows": 384
+    },
+    {
+      "sql_complexity": "CTEs",
+      "sqlite_clean_rows_before_length_filter": 16,
+      "eligible_rows_after_length_filter": 16,
+      "target_rows": 16,
+      "sampled_rows": 16
+    }
+  ],
+  "allocation_table": [
+    {
+      "sql_complexity": "basic SQL",
+      "sql_task_type": "analytics and reporting",
+      "rows_in_clean_pool": 31815,
+      "complexity_target": 2500,
+      "proportional_quota": 1951.888,
+      "rows_sampled": 1952,
+      "share_in_sample": 0.1952
+    },
+    {
+      "sql_complexity": "basic SQL",
+      "sql_task_type": "data definition",
+      "rows_in_clean_pool": 288,
+      "complexity_target": 2500,
+      "proportional_quota": 17.669,
+      "rows_sampled": 18,
+      "share_in_sample": 0.0018
+    },
+    {
+      "sql_complexity": "basic SQL",
+      "sql_task_type": "data manipulation",
+      "rows_in_clean_pool": 7620,
+      "complexity_target": 2500,
+      "proportional_quota": 467.496,
+      "rows_sampled": 467,
+      "share_in_sample": 0.0467
+    },
+    {
+      "sql_complexity": "basic SQL",
+      "sql_task_type": "data retrieval",
+      "rows_in_clean_pool": 1026,
+      "complexity_target": 2500,
+      "proportional_quota": 62.946,
+      "rows_sampled": 63,
+      "share_in_sample": 0.0063
+    },
+    {
+      "sql_complexity": "aggregation",
+      "sql_task_type": "analytics and reporting",
+      "rows_in_clean_pool": 16598,
+      "complexity_target": 2200,
+      "proportional_quota": 2188.791,
+      "rows_sampled": 2189,
+      "share_in_sample": 0.2189
+    },
+    {
+      "sql_complexity": "aggregation",
+      "sql_task_type": "data definition",
+      "rows_in_clean_pool": 73,
+      "complexity_target": 2200,
+      "proportional_quota": 9.627,
+      "rows_sampled": 10,
+      "share_in_sample": 0.001
+    },
+    {
+      "sql_complexity": "aggregation",
+      "sql_task_type": "data manipulation",
+      "rows_in_clean_pool": 12,
+      "complexity_target": 2200,
+      "proportional_quota": 1.582,
+      "rows_sampled": 1,
+      "share_in_sample": 0.0001
+    },
+    {
+      "sql_complexity": "single join",
+      "sql_task_type": "analytics and reporting",
+      "rows_in_clean_pool": 9994,
+      "complexity_target": 1800,
+      "proportional_quota": 1790.683,
+      "rows_sampled": 1790,
+      "share_in_sample": 0.179
+    },
+    {
+      "sql_complexity": "single join",
+      "sql_task_type": "data definition",
+      "rows_in_clean_pool": 32,
+      "complexity_target": 1800,
+      "proportional_quota": 5.734,
+      "rows_sampled": 6,
+      "share_in_sample": 0.0006
+    },
+    {
+      "sql_complexity": "single join",
+      "sql_task_type": "data manipulation",
+      "rows_in_clean_pool": 15,
+      "complexity_target": 1800,
+      "proportional_quota": 2.688,
+      "rows_sampled": 3,
+      "share_in_sample": 0.0003
+    },
+    {
+      "sql_complexity": "single join",
+      "sql_task_type": "data retrieval",
+      "rows_in_clean_pool": 5,
+      "complexity_target": 1800,
+      "proportional_quota": 0.896,
+      "rows_sampled": 1,
+      "share_in_sample": 0.0001
+    },
+    {
+      "sql_complexity": "subqueries",
+      "sql_task_type": "analytics and reporting",
+      "rows_in_clean_pool": 3613,
+      "complexity_target": 1400,
+      "proportional_quota": 1255.136,
+      "rows_sampled": 1255,
+      "share_in_sample": 0.1255
+    },
+    {
+      "sql_complexity": "subqueries",
+      "sql_task_type": "data definition",
+      "rows_in_clean_pool": 3,
+      "complexity_target": 1400,
+      "proportional_quota": 1.042,
+      "rows_sampled": 1,
+      "share_in_sample": 0.0001
+    },
+    {
+      "sql_complexity": "subqueries",
+      "sql_task_type": "data manipulation",
+      "rows_in_clean_pool": 391,
+      "complexity_target": 1400,
+      "proportional_quota": 135.831,
+      "rows_sampled": 136,
+      "share_in_sample": 0.0136
+    },
+    {
+      "sql_complexity": "subqueries",
+      "sql_task_type": "data retrieval",
+      "rows_in_clean_pool": 23,
+      "complexity_target": 1400,
+      "proportional_quota": 7.99,
+      "rows_sampled": 8,
+      "share_in_sample": 0.0008
+    },
+    {
+      "sql_complexity": "window functions",
+      "sql_task_type": "analytics and reporting",
+      "rows_in_clean_pool": 2342,
+      "complexity_target": 1000,
+      "proportional_quota": 990.694,
+      "rows_sampled": 991,
+      "share_in_sample": 0.0991
+    },
+    {
+      "sql_complexity": "window functions",
+      "sql_task_type": "data definition",
+      "rows_in_clean_pool": 6,
+      "complexity_target": 1000,
+      "proportional_quota": 2.538,
+      "rows_sampled": 2,
+      "share_in_sample": 0.0002
+    },
+    {
+      "sql_complexity": "window functions",
+      "sql_task_type": "data manipulation",
+      "rows_in_clean_pool": 12,
+      "complexity_target": 1000,
+      "proportional_quota": 5.076,
+      "rows_sampled": 5,
+      "share_in_sample": 0.0005
+    },
+    {
+      "sql_complexity": "window functions",
+      "sql_task_type": "data retrieval",
+      "rows_in_clean_pool": 4,
+      "complexity_target": 1000,
+      "proportional_quota": 1.692,
+      "rows_sampled": 2,
+      "share_in_sample": 0.0002
+    },
+    {
+      "sql_complexity": "multiple_joins",
+      "sql_task_type": "analytics and reporting",
+      "rows_in_clean_pool": 1638,
+      "complexity_target": 700,
+      "proportional_quota": 696.175,
+      "rows_sampled": 696,
+      "share_in_sample": 0.0696
+    },
+    {
+      "sql_complexity": "multiple_joins",
+      "sql_task_type": "data definition",
+      "rows_in_clean_pool": 8,
+      "complexity_target": 700,
+      "proportional_quota": 3.4,
+      "rows_sampled": 4,
+      "share_in_sample": 0.0004
+    },
+    {
+      "sql_complexity": "multiple_joins",
+      "sql_task_type": "data manipulation",
+      "rows_in_clean_pool": 1,
+      "complexity_target": 700,
+      "proportional_quota": 0.425,
+      "rows_sampled": 0,
+      "share_in_sample": 0.0
+    },
+    {
+      "sql_complexity": "set operations",
+      "sql_task_type": "analytics and reporting",
+      "rows_in_clean_pool": 762,
+      "complexity_target": 384,
+      "proportional_quota": 377.072,
+      "rows_sampled": 377,
+      "share_in_sample": 0.0377
+    },
+    {
+      "sql_complexity": "set operations",
+      "sql_task_type": "data manipulation",
+      "rows_in_clean_pool": 6,
+      "complexity_target": 384,
+      "proportional_quota": 2.969,
+      "rows_sampled": 3,
+      "share_in_sample": 0.0003
+    },
+    {
+      "sql_complexity": "set operations",
+      "sql_task_type": "data retrieval",
+      "rows_in_clean_pool": 8,
+      "complexity_target": 384,
+      "proportional_quota": 3.959,
+      "rows_sampled": 4,
+      "share_in_sample": 0.0004
+    },
+    {
+      "sql_complexity": "CTEs",
+      "sql_task_type": "data manipulation",
+      "rows_in_clean_pool": 16,
+      "complexity_target": 16,
+      "proportional_quota": 16.0,
+      "rows_sampled": 16,
+      "share_in_sample": 0.0016
+    }
+  ],
+  "strata_with_zero_rows": [
+    "multiple_joins | data manipulation"
+  ],
+  "training_token_stats": {
+    "min": 80,
+    "p50": 189.0,
+    "p95": 313.0,
+    "max": 595,
+    "mean": 198.28,
+    "over_2048": 0
+  },
+  "validation_token_stats": {
+    "min": 92,
+    "p50": 168.0,
+    "p95": 271.04999999999995,
+    "max": 431,
+    "mean": 176.12,
+    "over_2048": 0
+  },
+  "gold_sql_token_stats": {
+    "max_gold_sql_tokens": 156,
+    "margin": 64,
+    "margin_rule": "max(64, ceil(0.25 * max_gold_sql_tokens))",
+    "generation_token_cap": 220
+  },
+  "test_prompt_token_stats": {
+    "min": 66,
+    "p50": 147.0,
+    "p95": 243.0,
+    "max": 421,
+    "over_2048": 0,
+    "over_context_limit_minus_gen_cap": 0
+  },
+  "test_full_template_token_stats": {
+    "min": 72,
+    "p50": 176.0,
+    "p95": 291.0,
+    "max": 453,
+    "mean": 184.52,
+    "over_2048": 0
+  },
+  "files": {
+    "train_jsonl_sha256": "e01af11bb8381255ba8379435843621c7ae6f13dd92eb91c34070f1649927efb",
+    "val_jsonl_sha256": "860fd116f08a85fb0b7bde836fe0ec65cb7c64ec2f30a028923f9dd1840496b9",
+    "test_jsonl_sha256": "ec9f76d689ef9d3770f3f139e4e7d664c4b15227b0961c8e4f436d246b7e2338"
+  }
+}

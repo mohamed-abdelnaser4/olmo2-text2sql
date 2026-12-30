@@ -1,0 +1,27 @@
+sql_complexity,sql_task_type,rows_in_clean_pool,complexity_target,proportional_quota,rows_sampled,share_in_sample
+basic SQL,analytics and reporting,31815,2500,1951.888,1952,0.1952
+basic SQL,data definition,288,2500,17.669,18,0.0018
+basic SQL,data manipulation,7620,2500,467.496,467,0.0467
+basic SQL,data retrieval,1026,2500,62.946,63,0.0063
+aggregation,analytics and reporting,16598,2200,2188.791,2189,0.2189
+aggregation,data definition,73,2200,9.627,10,0.001
+aggregation,data manipulation,12,2200,1.582,1,0.0001
+single join,analytics and reporting,9994,1800,1790.683,1790,0.179
+single join,data definition,32,1800,5.734,6,0.0006
+single join,data manipulation,15,1800,2.688,3,0.0003
+single join,data retrieval,5,1800,0.896,1,0.0001
+subqueries,analytics and reporting,3613,1400,1255.136,1255,0.1255
+subqueries,data definition,3,1400,1.042,1,0.0001
+subqueries,data manipulation,391,1400,135.831,136,0.0136
+subqueries,data retrieval,23,1400,7.99,8,0.0008
+window functions,analytics and reporting,2342,1000,990.694,991,0.0991
+window functions,data definition,6,1000,2.538,2,0.0002
+window functions,data manipulation,12,1000,5.076,5,0.0005
+window functions,data retrieval,4,1000,1.692,2,0.0002
+multiple_joins,analytics and reporting,1638,700,696.175,696,0.0696
+multiple_joins,data definition,8,700,3.4,4,0.0004
+multiple_joins,data manipulation,1,700,0.425,0,0.0
+set operations,analytics and reporting,762,384,377.072,377,0.0377
+set operations,data manipulation,6,384,2.969,3,0.0003
+set operations,data retrieval,8,384,3.959,4,0.0004
+CTEs,data manipulation,16,16,16.0,16,0.0016

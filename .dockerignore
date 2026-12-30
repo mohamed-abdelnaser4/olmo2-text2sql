@@ -1,0 +1,10 @@
+# Whitelist build context: the app image only needs service/
+*
+!service/
+!service/**
+
+# Never send these to the builder
+service/__pycache__
+service/**/*.pyc
+**/.venv
+**/.git

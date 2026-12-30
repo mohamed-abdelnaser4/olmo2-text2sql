@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OLMo 2 Text-to-SQL demo</title>
+<style>
+  :root {
+    --bg: #0f1720; --panel: #172230; --panel2: #1e2c3d; --text: #e7eef6;
+    --muted: #93a4b8; --accent: #4da3ff; --ok: #45c98a; --bad: #ff6b6b; --warn: #ffc857;
+    --border: #2b3b4f;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--text); line-height: 1.45; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; font-size: .95rem; }
+  .notice { background: #2a2413; border: 1px solid #5e4f1f; color: var(--warn);
+            padding: 10px 12px; border-radius: 8px; margin: 12px 0; font-size: .92rem; }
+  .banner { display: none; background: #13253a; border: 1px solid #2e5a8a; color: #cfe6ff;
+            padding: 10px 12px; border-radius: 8px; margin: 12px 0; font-size: .92rem; }
+  .banner.show { display: block; }
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+           padding: 16px; margin: 14px 0; }
+  label { display: block; font-weight: 600; margin-bottom: 6px; font-size: .95rem; }
+  textarea { width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+             border-radius: 8px; padding: 10px 12px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+             font-size: .9rem; resize: vertical; }
+  #schema { min-height: 150px; }
+  #question { min-height: 68px; }
+  .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  button { background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+           border-radius: 8px; padding: 8px 12px; font-size: .9rem; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--accent); }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  .primary { background: var(--accent); color: #06121f; border-color: var(--accent); font-weight: 700; padding: 10px 18px; }
+  .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+  .out { position: relative; }
+  pre#sqlout { background: #0b1118; border: 1px solid var(--border); border-radius: 8px; padding: 12px 110px 12px 12px;
+               min-height: 76px; margin: 0; white-space: pre-wrap; word-break: break-word;
+               font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92rem; }
+  #copy { position: absolute; top: 8px; right: 8px; }
+  .meta { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: .88rem; margin-top: 8px; }
+  .pill { padding: 2px 8px; border-radius: 999px; font-weight: 600; font-size: .82rem; }
+  .pill.ok { background: #123524; color: var(--ok); }
+  .pill.bad { background: #3a1717; color: var(--bad); }
+  .pill.idle { background: var(--panel2); color: var(--muted); }
+  .err { color: var(--bad); margin-top: 10px; white-space: pre-wrap; }
+  #status { font-size: .92rem; color: var(--muted); }
+  details { margin-top: 10px; color: var(--muted); font-size: .88rem; }
+  details pre { white-space: pre-wrap; word-break: break-word; color: var(--text); }
+  footer { color: var(--muted); font-size: .82rem; margin-top: 24px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>OLMo 2 Text-to-SQL</h1>
+  <p class="sub">Fine-tuned <code>OLMo-2-0425-1B-Instruct</code> (16-bit LoRA) quantized to Q5_K_M, served by llama.cpp on CPU.
+     One request at a time.</p>
+  <div class="notice">The SQL shown here is <strong>not executed</strong>. This demo only generates a query from your schema and question.
+    The model may be wrong; always review the SQL before running it on real data.</div>
+  <div id="wake" class="banner">Waking up, this can take a while &mdash; the model has to be downloaded and loaded first.
+    Checking again automatically&hellip;</div>
+
+  <div class="panel">
+    <label for="schema">Database schema</label>
+    <textarea id="schema" spellcheck="false" placeholder="CREATE TABLE ...; INSERT INTO ...;"></textarea>
+    <label for="question" style="margin-top:14px">Question</label>
+    <textarea id="question" spellcheck="false" placeholder="e.g. How many rows are in ... ?"></textarea>
+    <div class="examples" id="examples"></div>
+    <div class="row">
+      <button id="go" class="primary">Generate SQL</button>
+      <span id="status"></span>
+    </div>
+    <div id="genErr" class="err"></div>
+  </div>
+
+  <div class="panel">
+    <label>Generated SQL</label>
+    <div class="out">
+      <pre id="sqlout"></pre>
+      <button id="copy" disabled>Copy</button>
+    </div>
+    <div class="meta">
+      <span>Latency: <strong id="latency">&mdash;</strong></span>
+      <span>Parses as SQLite: <span id="parses" class="pill idle">not run</span></span>
+      <span id="model"></span>
+    </div>
+    <details id="rawwrap" style="display:none">
+      <summary>Raw model output</summary>
+      <pre id="rawout"></pre>
+    </details>
+  </div>
+
+  <footer>
+    Trained on a 10,000-row SQLite-clean, complexity-rebalanced sample of <code>gretelai/synthetic_text_to_sql</code> (Apache-2.0).
+    Model: <a id="hfrepo" href="https://huggingface.co/m-saied-58/olmo2-text2sql" target="_blank" rel="noopener">m-saied-58/olmo2-text2sql</a>.
+    Code: <a href="https://github.com/mohamed-abdelnaser4/olmo2-text2sql" target="_blank" rel="noopener">mohamed-abdelnaser4/olmo2-text2sql</a>.
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  // Three presets taken verbatim from the Gretel test split (schema + question).
+  var PRESETS = [{"dataset_id": 3, "label": "Test row #3 - aggregation / analytics and reporting", "schema": "CREATE TABLE Accidents (id INT, launch_provider VARCHAR(255), year INT, description TEXT); INSERT INTO Accidents (id, launch_provider, year, description) VALUES (1, 'SpaceX', 2015, 'Falcon 9 explosion'), (2, 'Blue Origin', 2011, 'Propulsion system failure'), (3, 'SpaceX', 2016, 'Falcon 9 explosion');", "question": "How many accidents have been recorded for SpaceX and Blue Origin rocket launches?"}, {"dataset_id": 19, "label": "Test row #19 - single join / analytics and reporting", "schema": "CREATE TABLE PORTS (ID INT, PortName VARCHAR(30)); CREATE TABLE CARGO_HANDLING (ID INT, PortID INT, CargoType VARCHAR(10), Weight INT); INSERT INTO PORTS (ID, PortName) VALUES (1, 'PortA'), (2, 'PortB'), (3, 'PortC'); INSERT INTO CARGO_HANDLING (ID, PortID, CargoType, Weight) VALUES (1, 1, 'Fruit', 100), (2, 1, 'Fruit', 200), (3, 2, 'Fruit', 300);", "question": "List the ports with their total cargo weight for 'Fruit' type from the 'CARGO_HANDLING' table."}, {"dataset_id": 18, "label": "Test row #18 - window functions / analytics and reporting", "schema": "CREATE TABLE daily_investments (client_id INT, date DATE, investment FLOAT); INSERT INTO daily_investments (client_id, date, investment) VALUES (1, '2022-01-01', 1000.00), (1, '2022-01-02', 2000.00), (2, '2022-01-01', 3000.00), (2, '2022-01-02', 4000.00);", "question": "What is the maximum daily investment for each client?"}];
+
+  var schemaEl = document.getElementById("schema");
+  var questionEl = document.getElementById("question");
+  var examplesEl = document.getElementById("examples");
+  var goEl = document.getElementById("go");
+  var statusEl = document.getElementById("status");
+  var genErrEl = document.getElementById("genErr");
+  var sqlEl = document.getElementById("sqlout");
+  var copyEl = document.getElementById("copy");
+  var latencyEl = document.getElementById("latency");
+  var parsesEl = document.getElementById("parses");
+  var modelEl = document.getElementById("model");
+  var rawWrapEl = document.getElementById("rawwrap");
+  var rawOutEl = document.getElementById("rawout");
+  var wakeEl = document.getElementById("wake");
+
+  var healthy = false;
+  var polling = null;
+
+  function setStatus(t) { statusEl.textContent = t || ""; }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  function setHealth(ok) {
+    healthy = ok;
+    wakeEl.classList.toggle("show", !ok);
+  }
+
+  async function pollHealth() {
+    if (polling) return polling;
+    polling = (async function () {
+      while (true) {
+        try {
+          var r = await fetch("/health", { cache: "no-store" });
+          if (r.status === 200) { setHealth(true); polling = null; return true; }
+        } catch (e) { /* not reachable yet */ }
+        await sleep(5000);
+      }
+    })();
+    return polling;
+  }
+
+  async function checkHealthOnce() {
+    try {
+      var r = await fetch("/health", { cache: "no-store" });
+      if (r.status === 200) { setHealth(true); return true; }
+    } catch (e) {}
+    setHealth(false);
+    pollHealth();
+    return false;
+  }
+
+  PRESETS.forEach(function (p, i) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = "Example " + (i + 1) + ": " + p.label;
+    b.addEventListener("click", function () {
+      schemaEl.value = p.schema;
+      questionEl.value = p.question;
+      genErrEl.textContent = "";
+      setStatus("Loaded example " + (i + 1));
+    });
+    examplesEl.appendChild(b);
+  });
+
+  async function generate() {
+    var schema = schemaEl.value.trim();
+    var question = questionEl.value.trim();
+    genErrEl.textContent = "";
+    if (!schema || !question) {
+      genErrEl.textContent = "Please enter both a schema and a question.";
+      return;
+    }
+    goEl.disabled = true;
+    try {
+      for (var attempt = 0; attempt < 2; attempt++) {
+        setStatus("Generating...");
+        var resp;
+        try {
+          resp = await fetch("/generate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ schema: schema, question: question })
+          });
+        } catch (e) {
+          // Connection failure: the app is probably scaled to zero / restarting.
+          setHealth(false);
+          setStatus("Waking up the server...");
+          await pollHealth();
+          if (attempt === 0) continue;
+          genErrEl.textContent = "Could not reach the service. Please try again.";
+          return;
+        }
+        if (resp.status === 429) {
+          var b = null;
+          try { b = await resp.json(); } catch (e) {}
+          if (b && b.error === "rate_limited") {
+            genErrEl.textContent = "Too many requests from your address. Please try again in a minute.";
+          } else {
+            genErrEl.textContent = "Someone else is using the demo, try again in a moment.";
+          }
+          return;
+        }
+        if (resp.status === 503) {
+          // Model still downloading/loading (or just starting): wait for health, then retry once.
+          setHealth(false);
+          setStatus("Waking up the server...");
+          await pollHealth();
+          if (attempt === 0) continue;
+        }
+        var data = null;
+        try { data = await resp.json(); } catch (e) {}
+        if (!resp.ok) {
+          genErrEl.textContent = (data && (data.detail || data.error)) || ("Request failed (" + resp.status + ")");
+          return;
+        }
+        sqlEl.textContent = data.sql || "";
+        rawOutEl.textContent = data.raw || "";
+        rawWrapEl.style.display = data.raw ? "block" : "none";
+        latencyEl.textContent = (data.latency_ms != null) ? (data.latency_ms + " ms") : "\u2014";
+        parsesEl.textContent = data.parses ? "yes" : "no";
+        parsesEl.className = "pill " + (data.parses ? "ok" : "bad");
+        modelEl.textContent = data.model ? ("Model: " + data.model) : "";
+        copyEl.disabled = !data.sql;
+        setStatus("Done");
+        return;
+      }
+    } finally {
+      goEl.disabled = false;
+    }
+  }
+
+  copyEl.addEventListener("click", async function () {
+    try {
+      await navigator.clipboard.writeText(sqlEl.textContent || "");
+      var old = copyEl.textContent;
+      copyEl.textContent = "Copied";
+      setTimeout(function () { copyEl.textContent = old; }, 1200);
+    } catch (e) {
+      copyEl.textContent = "Copy failed";
+    }
+  });
+
+  goEl.addEventListener("click", generate);
+  questionEl.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") generate();
+  });
+
+  // Initial health check: show "waking up" if the app is still cold-starting.
+  checkHealthOnce();
+})();
+</script>
+</body>
+</html>

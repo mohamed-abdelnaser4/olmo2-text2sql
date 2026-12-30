@@ -1,0 +1,24 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Local data/artifacts
+data/
+.azure/
+*.gguf
+*.safetensors
+*.bin
+
+# OS / editor
+.DS_Store
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local notes (never committed)
+DECISIONS.md
+.opencode/
