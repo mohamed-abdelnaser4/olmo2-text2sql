@@ -145,7 +145,8 @@ the fixed instruction, schema and question; the assistant turn is the SQL only.
 - Optimizer schedule: 2 epochs (a third epoch is optional via `NUM_EPOCHS=3`
   only if clean validation loss is still clearly decreasing at the end of epoch
   2), per-device batch size 1, gradient accumulation 16 (effective batch 16;
-  625 optimizer steps/epoch, 1,250 optimizer steps for 2 epochs), learning rate
+  dataset packing disabled, one rendered conversation per row, 625 optimizer
+  steps/epoch, 1,250 optimizer steps for 2 epochs), learning rate
   `2e-4` linear with 5 warm-up steps, `adamw_8bit`, weight decay `0.001`, seed
   `3407`.
 - Response-only loss masking: `train_on_responses_only` from Unsloth with the
