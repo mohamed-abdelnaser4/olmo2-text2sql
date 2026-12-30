@@ -130,7 +130,9 @@ the fixed instruction, schema and question; the assistant turn is the SQL only.
 - Model: `unsloth/OLMo-2-0425-1B-Instruct` at revision
   `614e28057b8f25c2088c818ce761fedb3315d5cf`, loaded in **fp16**
   (`dtype=torch.float16`, `load_in_4bit=False`) on a T4, `max_seq_length=2048`.
-  Weights are asserted to be float16 on CUDA before training.
+  Before training, all weight matrices/embeddings (1,484,783,616 parameters) are
+  asserted to be float16 on CUDA; the 65 RMSNorm vectors (133,120 parameters)
+  stay float32 as loaded by Unsloth, and no other dtypes are present.
 - Chat template: the built-in OLMo 2 tokenizer template is used directly (no
   `get_chat_template` override): training text is
   `<|endoftext|><|user|>\n{prompt}\n<|assistant|>\n{sql}<|endoftext|>` and the
