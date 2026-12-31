@@ -19,6 +19,4 @@ data/
 .env.*
 !.env.example
 
-# Local notes (never committed)
-DECISIONS.md
 .opencode/

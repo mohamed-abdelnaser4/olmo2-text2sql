@@ -4,7 +4,7 @@
 # then smoke-test /health and /generate on the public HTTPS endpoint.
 #
 # Everything is parameterized through environment variables with defaults that
-# match the project decisions. No secrets are stored in the repo.
+# match the project defaults. No secrets are stored in the repo.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
