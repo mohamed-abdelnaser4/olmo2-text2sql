@@ -18,8 +18,8 @@ run).
 
 | Model | How it was evaluated | Valid SQL | Normalized exact match | Execution match (evaluated rows) | Execution match (all rows) |
 | --- | --- | --- | --- | --- | --- |
-| Base `unsloth/OLMo-2-0425-1B-Instruct` | HF Transformers, greedy, 5,851 test rows | pending Phase 3 | pending Phase 3 | pending Phase 3 | pending Phase 3 |
-| Fine-tuned (16-bit LoRA adapter, selected by clean validation loss) | HF Transformers, greedy, 5,851 test rows | pending Phase 3 | pending Phase 3 | pending Phase 3 | pending Phase 3 |
+| Base `unsloth/OLMo-2-0425-1B-Instruct` | HF Transformers, greedy, 5,851 test rows | 97.898% (5,728/5,851) | 18.305% (1,071/5,851) | 40.818% (1,427/3,496) | 24.389% |
+| Fine-tuned (16-bit LoRA adapter, selected by clean validation loss) | HF Transformers, greedy, 5,851 test rows | 98.086% (5,739/5,851) | 25.278% (1,479/5,851) | 59.382% (2,076/3,496) | 35.481% |
 | Fine-tuned Q5_K_M GGUF | `llama-server` (pinned `b13721`), greedy, 5,851 test rows | pending Phase 3 | pending Phase 3 | pending Phase 3 | pending Phase 3 |
 
 All rows are the full unchanged 5,851-row `test` split at dataset revision
@@ -44,9 +44,11 @@ adapter is run on the first 50 validation prompts (greedy) and saved in
 | --- | --- |
 | GGUF repo / file | `m-saied-58/olmo2-text2sql` / `olmo2-text2sql-Q5_K_M.gguf` |
 | GGUF quantization | Q5_K_M |
-| Model file size | pending Phase 2b (recorded in `results/gguf_export.json`) |
+| Model file size | 1,074,454,112 bytes (1.001 GiB), recorded in `results/gguf_export.json` |
+| GGUF SHA-256 | `277dfff7ff01525972ef5b73e7b09136380cd4d287de8ae27c074d5b1a62b399` |
+| Serving repo contents | exactly one GGUF (`olmo2-text2sql-Q5_K_M.gguf`), no `preset.ini` |
 | llama.cpp release | `b13721` (`9835ebd03ce75497e8c6ab04397d1ef4a5c47ebe`) |
-| llama-server flags | `-hf m-saied-58/olmo2-text2sql:Q5_K_M -c 4096 --parallel 1` |
+| llama-server flags | `-hf m-saied-58/olmo2-text2sql:Q5_K_M -c 4096 --parallel 1 --cache-ram 0` |
 | Context window | 4,096 tokens (OLMo 2 native context; the single slot gets the full window; startup log shows `n_slots = 1, n_ctx_slot = 4096`) |
 | Generation cap | 220 tokens (`max(64, ceil(0.25 * longest gold SQL 156))`) |
 | Input limits | Prompt tokens + 220 <= 4,096 (counted with `/apply-template` + `/tokenize`); schema <= 32,000 chars, question <= 4,000 chars; request timeout 180 s |
@@ -96,14 +98,14 @@ the fixed instruction, schema and question; the assistant turn is the SQL only.
   rows; test is evaluated but never cleaned or trained on).
 - Cleaning: a train row is kept only if its `sql_context` builds in SQLite and
   its gold SQL executes cleanly in SQLite (in-memory `sqlite3` execution, no
-  dialect transpilation or repair). **76,311 / 100,000** train rows pass; 23,689
+  dialect transpilation or repair). **76,307 / 100,000** train rows pass; 23,693
   are dropped. Clean counts by complexity:
 
   | Complexity | Train rows | SQLite-clean rows | Clean share | Training rows |
   | --- | ---: | ---: | ---: | ---: |
-  | basic SQL | 48,466 | 40,749 | 84.1% | 2,500 |
-  | aggregation | 22,015 | 16,683 | 75.8% | 2,200 |
-  | single join | 14,932 | 10,046 | 67.3% | 1,800 |
+  | basic SQL | 48,466 | 40,748 | 84.1% | 2,500 |
+  | aggregation | 22,015 | 16,682 | 75.8% | 2,200 |
+  | single join | 14,932 | 10,044 | 67.3% | 1,800 |
   | subqueries | 6,719 | 4,030 | 60.0% | 1,400 |
   | window functions | 3,596 | 2,364 | 65.7% | 1,000 |
   | multiple_joins | 2,949 | 1,647 | 55.8% | 700 |
@@ -122,8 +124,8 @@ the fixed instruction, schema and question; the assistant turn is the SQL only.
   so they are disjoint from train and test and all 16 clean CTEs can be included
   in training. Train/validation/test pair overlaps are 0. Full task-level table:
   `results/allocation_table.csv` and `results/data_manifest.json`.
-- Training tokens (rendered OLMo 2 conversation): min 80, p50 189, p95 313, max
-  595; validation: min 92, p50 168, p95 271, max 431. Test prompts (with
+- Training tokens (rendered OLMo 2 conversation): min 80, p50 188, p95 312, max
+  595; validation: min 91, p50 169, p95 282, max 431. Test prompts (with
   generation prefix): min 66, p50 147, p95 243, max 421; full test conversations
   max 453. Every train, validation and test row is <= 2,048 tokens under the
   OLMo 2 template; none exceeds 4,096 - 220.
@@ -138,6 +140,13 @@ the fixed instruction, schema and question; the assistant turn is the SQL only.
   `<|endoftext|><|user|>\n{prompt}\n<|assistant|>\n{sql}<|endoftext|>` and the
   generation prefix ends with `<|assistant|>\n`; tokenization is checked to have
   a single leading `<|endoftext|>` (no double bos).
+- Tokenizer: training, export and evaluation all use the canonical fast
+  tokenizer built from the base repo's `tokenizer.json`
+  (`AutoTokenizer(..., use_fast=True)`), which matches llama.cpp/GGUF
+  pre-tokenization (e.g. `>\n` is token 397). The slow `GPT2Tokenizer` named in
+  `tokenizer_config.json` ignores `tokenizer.json`'s OLMo pre-tokenization regex
+  and splits the chat markers differently; the notebook verifies the fast
+  tokenizer's marker IDs and uses it consistently instead.
 - Adapter: LoRA `r=16`, `lora_alpha=16`, explicit `target_modules =
   [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]`,
   `lora_dropout=0`, `bias="none"`, `use_gradient_checkpointing="unsloth"`,
@@ -160,7 +169,10 @@ the fixed instruction, schema and question; the assistant turn is the SQL only.
   checkpoints repo; the checkpoint with the lowest validation loss is selected
   and uploaded as `adapter/best`. Run details actually used are in
   `results/training_summary.json`, `results/training_history.json` and
-  `results/colab_env.json`.
+  `results/colab_env.json`. In the recorded run, validation loss fell from
+  0.2585 (step 125) to 0.20005 (step 1,250), the lowest of the 10 evaluations
+  (0.20021 at step 1,125); training completed all 2 epochs (1,250 steps) and no
+  third epoch was run because validation loss had plateaued.
 
 ## Limitations
 
