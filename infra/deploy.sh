@@ -101,7 +101,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ARM = "https://management.azure.com"
-API = "2024-10-02"
+API = "2025-01-01"
 SUB = os.environ["SUB"]
 RG = os.environ["RG"]
 TOKEN = os.environ["ARM_TOKEN"]
@@ -170,7 +170,7 @@ def main():
         errors.append(f"container image is {container.get('image')!r}, expected {EXPECTED_IMAGE!r}")
 
     cfg = app_props.get("configuration", {})
-    scale = cfg.get("scale", {})
+    scale = template.get("scale", {})
     if scale.get("minReplicas") != 0:
         errors.append(f"minReplicas is {scale.get('minReplicas')!r}, expected 0")
     if scale.get("maxReplicas") != 1:

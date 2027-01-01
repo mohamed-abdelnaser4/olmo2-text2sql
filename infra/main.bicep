@@ -36,7 +36,7 @@ var managedEnvironmentName = 'cae-${namePrefix}-${resourceToken}'
 var containerAppName = 'ca-${namePrefix}-${resourceToken}'
 var appPortNumber = int(appPort)
 
-resource managedEnvironment 'Microsoft.App/managedEnvironments@2024-10-02' = {
+resource managedEnvironment 'Microsoft.App/managedEnvironments@2025-01-01' = {
   name: managedEnvironmentName
   location: location
   properties: {
@@ -49,7 +49,7 @@ resource managedEnvironment 'Microsoft.App/managedEnvironments@2024-10-02' = {
   }
 }
 
-resource containerApp 'Microsoft.App/containerApps@2024-10-02' = {
+resource containerApp 'Microsoft.App/containerApps@2025-01-01' = {
   name: containerAppName
   location: location
   properties: {
@@ -69,6 +69,8 @@ resource containerApp 'Microsoft.App/containerApps@2024-10-02' = {
           }
         ]
       }
+    }
+    template: {
       scale: {
         minReplicas: 0
         maxReplicas: 1
@@ -83,8 +85,6 @@ resource containerApp 'Microsoft.App/containerApps@2024-10-02' = {
           }
         ]
       }
-    }
-    template: {
       containers: [
         {
           name: 'app'
@@ -174,7 +174,6 @@ resource containerApp 'Microsoft.App/containerApps@2024-10-02' = {
           ]
         }
       ]
-      terminationGracePeriodSeconds: 30
     }
   }
 }

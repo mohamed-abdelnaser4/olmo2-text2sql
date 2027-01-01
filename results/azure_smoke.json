@@ -1,0 +1,104 @@
+{
+  "timestamp_utc": "2027-01-01T14:05:57.005022+00:00",
+  "url": "https://ca-olmo2-sql-r5px3h7o6cbeg.grayrock-71593a75.uaenorth.azurecontainerapps.io",
+  "readback": {
+    "subscription": "9ec61ebf-ee83-479d-bd68-8d567e3035d2",
+    "resource_group": "rg-olmo2-sql",
+    "managed_environment": "cae-olmo2-sql-r5px3h7o6cbeg",
+    "environment_workload_profiles": [
+      {
+        "workloadProfileType": "Consumption",
+        "name": "Consumption",
+        "enableFips": false
+      }
+    ],
+    "container_app": "ca-olmo2-sql-r5px3h7o6cbeg",
+    "workload_profile_name": "Consumption",
+    "image": "ghcr.io/mohamed-abdelnaser4/olmo2-text2sql:v1",
+    "cpu": 4.0,
+    "memory": "8Gi",
+    "min_replicas": 0,
+    "max_replicas": 1,
+    "scale_rules": [
+      {
+        "name": "http",
+        "http": {
+          "metadata": {
+            "concurrentRequests": "1"
+          }
+        }
+      }
+    ],
+    "ingress_external": true,
+    "target_port": 8080,
+    "fqdn": "ca-olmo2-sql-r5px3h7o6cbeg.grayrock-71593a75.uaenorth.azurecontainerapps.io",
+    "probes": {
+      "Startup": {
+        "type": "Startup",
+        "failureThreshold": 10,
+        "httpGet": {
+          "path": "/health",
+          "port": 8080
+        },
+        "initialDelaySeconds": 60,
+        "periodSeconds": 60,
+        "successThreshold": 1,
+        "timeoutSeconds": 5
+      },
+      "Readiness": {
+        "type": "Readiness",
+        "failureThreshold": 3,
+        "httpGet": {
+          "path": "/health",
+          "port": 8080
+        },
+        "initialDelaySeconds": 5,
+        "periodSeconds": 10,
+        "successThreshold": 1,
+        "timeoutSeconds": 5
+      },
+      "Liveness": {
+        "type": "Liveness",
+        "failureThreshold": 10,
+        "httpGet": {
+          "path": "/health",
+          "port": 8080
+        },
+        "initialDelaySeconds": 60,
+        "periodSeconds": 60,
+        "successThreshold": 1,
+        "timeoutSeconds": 5
+      }
+    },
+    "env": {
+      "HF_REPO": "m-saied-58/olmo2-text2sql",
+      "HF_QUANT": "Q5_K_M",
+      "MODEL_LABEL": "olmo2-text2sql-Q5_K_M",
+      "CONTEXT_TOKENS": "4096",
+      "GEN_MAX_TOKENS": "220",
+      "RATE_LIMIT_PER_MIN": "10",
+      "APP_PORT": "8080"
+    }
+  },
+  "health": {
+    "status_code": 200,
+    "body": {
+      "status": "ok",
+      "model": "olmo2-text2sql-Q5_K_M",
+      "context_tokens": 4096,
+      "slots": 1
+    }
+  },
+  "generate": {
+    "status_code": 200,
+    "body": {
+      "sql": "SELECT name FROM employees WHERE salary > 90;",
+      "parses": true,
+      "latency_ms": 950,
+      "model": "olmo2-text2sql-Q5_K_M",
+      "raw": "SELECT name FROM employees WHERE salary > 90;",
+      "prompt_tokens": 103
+    }
+  },
+  "demo_page_ok": true
+}

@@ -10,6 +10,15 @@ The model is **not** baked into the container image. `llama-server` downloads
 the single GGUF file from Hugging Face (`-hf <repo>:Q5_K_M`) on every cold start,
 with one slot and the full 4,096-token context.
 
+## Live demo
+
+<https://ca-olmo2-sql-r5px3h7o6cbeg.grayrock-71593a75.uaenorth.azurecontainerapps.io/>
+
+Deployed with `infra/deploy.sh` (`azd`) in `uaenorth`; the ARM read-back and
+smoke test output is saved in `results/azure_smoke.json`. The app scales to zero
+between requests, so the first visit wakes it and may show the "waking up" state
+while the GGUF downloads and loads. There is no API key.
+
 ## Results
 
 Only numbers produced by actual runs are recorded here; raw outputs are in
