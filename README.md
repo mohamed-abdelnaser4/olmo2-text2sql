@@ -32,7 +32,10 @@ as predictions on the unchanged test split, 5,830/5,851 (99.641%) parse and
 normalize as SQLite, and execution match is 3,496/3,496 of the 3,496 evaluated
 rows (59.750% of all rows). The remaining 2,355 rows are excluded from execution
 match because the context has no `INSERT` sample data (1,422), the context fails
-to build in SQLite (138), or the gold SQL fails to execute (795).
+to build in SQLite (138), or the gold SQL fails to execute (795). Excluded rows
+remain in the 5,851-row `valid_sql` and `normalized_exact_match` metrics but are
+not in the execution-match denominator; the execution-match "all rows" column
+divides by all 5,851 rows, treating excluded rows as non-matches.
 
 A parity check between the GGUF served by `llama-server` and the fine-tuned
 adapter is run on the first 50 validation prompts (greedy) and saved in
