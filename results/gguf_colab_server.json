@@ -1,0 +1,22 @@
+{
+  "llama_release": "b13721",
+  "build": "cuda prebuilt (ubuntu-cuda-12.8-x64)",
+  "gguf_file": "olmo2-text2sql-Q5_K_M.gguf",
+  "serving_repo": "m-saied-58/olmo2-text2sql",
+  "flags": [
+    "-c 4096",
+    "--parallel 4",
+    "--kv-unified",
+    "-ngl 99",
+    "--cache-ram 0"
+  ],
+  "slot_line": "1.28.600.664 I srv    load_model: initializing, n_slots = 4, n_ctx_slot = 4096, kv_unified = 'true'",
+  "llama_server_pid": 38554,
+  "gpu_mem_mib": 1564,
+  "nvidia_smi_compute_apps": [
+    "pid, process_name, used_gpu_memory [MiB]",
+    "11654, /usr/bin/python3, 216 MiB",
+    "38554, /content/llama-cpp-cuda/llama-server, 1564 MiB"
+  ],
+  "note": "Evaluation-only flags on Colab GPU; deployed service uses --parallel 1 -c 4096 --cache-ram 0 without --kv-unified."
+}

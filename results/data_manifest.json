@@ -6,7 +6,7 @@
   "seed": 3407,
   "max_seq_length": 2048,
   "context_limit": 4096,
-  "git_commit": null,
+  "git_commit": "e20d0e03c9914a8c54f03ecde9ff76e7a9fc85f1",
   "render_mode_for_filtering": "fast",
   "fast_render_mismatch_examples": [],
   "cleaning_rule": "train row kept only if sql_context builds with sqlite3.executescript and the gold SQL executes with sqlite3.execute/fetchmany in an in-memory SQLite database; no dialect transpilation or repair; test split is never cleaned",
@@ -14,13 +14,13 @@
     "train_split_rows": 100000,
     "test_split_rows": 5851,
     "dropped_train_rows_duplicating_test": 0,
-    "sqlite_clean_train_rows": 76311,
-    "dropped_train_rows_not_sqlite_clean": 23689,
+    "sqlite_clean_train_rows": 76307,
+    "dropped_train_rows_not_sqlite_clean": 23693,
     "dropped_train_rows_over_max_seq_length": 0,
-    "clean_pool_rows_after_length_filter": 76311,
+    "clean_pool_rows_after_length_filter": 76307,
     "training_rows": 10000,
     "validation_rows": 500,
-    "validation_pool_rows_after_train_selection": 66311,
+    "validation_pool_rows_after_train_selection": 66307,
     "train_val_overlap_pairs": 0,
     "train_test_overlap_pairs": 0,
     "val_test_overlap_pairs": 0
@@ -33,13 +33,13 @@
     },
     "aggregation": {
       "train_rows": 22015,
-      "sqlite_clean_rows": 16683,
-      "sqlite_clean_share": 0.757801
+      "sqlite_clean_rows": 16682,
+      "sqlite_clean_share": 0.757756
     },
     "basic SQL": {
       "train_rows": 48466,
-      "sqlite_clean_rows": 40749,
-      "sqlite_clean_share": 0.840775
+      "sqlite_clean_rows": 40748,
+      "sqlite_clean_share": 0.840754
     },
     "multiple_joins": {
       "train_rows": 2949,
@@ -53,8 +53,8 @@
     },
     "single join": {
       "train_rows": 14932,
-      "sqlite_clean_rows": 10046,
-      "sqlite_clean_share": 0.672783
+      "sqlite_clean_rows": 10044,
+      "sqlite_clean_share": 0.672649
     },
     "subqueries": {
       "train_rows": 6719,
@@ -71,22 +71,22 @@
   "complexity_allocation": [
     {
       "sql_complexity": "basic SQL",
-      "sqlite_clean_rows_before_length_filter": 40749,
-      "eligible_rows_after_length_filter": 40749,
+      "sqlite_clean_rows_before_length_filter": 40748,
+      "eligible_rows_after_length_filter": 40748,
       "target_rows": 2500,
       "sampled_rows": 2500
     },
     {
       "sql_complexity": "aggregation",
-      "sqlite_clean_rows_before_length_filter": 16683,
-      "eligible_rows_after_length_filter": 16683,
+      "sqlite_clean_rows_before_length_filter": 16682,
+      "eligible_rows_after_length_filter": 16682,
       "target_rows": 2200,
       "sampled_rows": 2200
     },
     {
       "sql_complexity": "single join",
-      "sqlite_clean_rows_before_length_filter": 10046,
-      "eligible_rows_after_length_filter": 10046,
+      "sqlite_clean_rows_before_length_filter": 10044,
+      "eligible_rows_after_length_filter": 10044,
       "target_rows": 1800,
       "sampled_rows": 1800
     },
@@ -130,9 +130,9 @@
     {
       "sql_complexity": "basic SQL",
       "sql_task_type": "analytics and reporting",
-      "rows_in_clean_pool": 31815,
+      "rows_in_clean_pool": 31814,
       "complexity_target": 2500,
-      "proportional_quota": 1951.888,
+      "proportional_quota": 1951.875,
       "rows_sampled": 1952,
       "share_in_sample": 0.1952
     },
@@ -141,7 +141,7 @@
       "sql_task_type": "data definition",
       "rows_in_clean_pool": 288,
       "complexity_target": 2500,
-      "proportional_quota": 17.669,
+      "proportional_quota": 17.67,
       "rows_sampled": 18,
       "share_in_sample": 0.0018
     },
@@ -150,7 +150,7 @@
       "sql_task_type": "data manipulation",
       "rows_in_clean_pool": 7620,
       "complexity_target": 2500,
-      "proportional_quota": 467.496,
+      "proportional_quota": 467.508,
       "rows_sampled": 467,
       "share_in_sample": 0.0467
     },
@@ -159,16 +159,16 @@
       "sql_task_type": "data retrieval",
       "rows_in_clean_pool": 1026,
       "complexity_target": 2500,
-      "proportional_quota": 62.946,
+      "proportional_quota": 62.948,
       "rows_sampled": 63,
       "share_in_sample": 0.0063
     },
     {
       "sql_complexity": "aggregation",
       "sql_task_type": "analytics and reporting",
-      "rows_in_clean_pool": 16598,
+      "rows_in_clean_pool": 16597,
       "complexity_target": 2200,
-      "proportional_quota": 2188.791,
+      "proportional_quota": 2188.79,
       "rows_sampled": 2189,
       "share_in_sample": 0.2189
     },
@@ -186,16 +186,16 @@
       "sql_task_type": "data manipulation",
       "rows_in_clean_pool": 12,
       "complexity_target": 2200,
-      "proportional_quota": 1.582,
+      "proportional_quota": 1.583,
       "rows_sampled": 1,
       "share_in_sample": 0.0001
     },
     {
       "sql_complexity": "single join",
       "sql_task_type": "analytics and reporting",
-      "rows_in_clean_pool": 9994,
+      "rows_in_clean_pool": 9992,
       "complexity_target": 1800,
-      "proportional_quota": 1790.683,
+      "proportional_quota": 1790.681,
       "rows_sampled": 1790,
       "share_in_sample": 0.179
     },
@@ -204,7 +204,7 @@
       "sql_task_type": "data definition",
       "rows_in_clean_pool": 32,
       "complexity_target": 1800,
-      "proportional_quota": 5.734,
+      "proportional_quota": 5.735,
       "rows_sampled": 6,
       "share_in_sample": 0.0006
     },
@@ -367,18 +367,18 @@
   ],
   "training_token_stats": {
     "min": 80,
-    "p50": 189.0,
-    "p95": 313.0,
+    "p50": 188.0,
+    "p95": 312.0,
     "max": 595,
-    "mean": 198.28,
+    "mean": 197.92,
     "over_2048": 0
   },
   "validation_token_stats": {
-    "min": 92,
-    "p50": 168.0,
-    "p95": 271.04999999999995,
+    "min": 91,
+    "p50": 169.0,
+    "p95": 282.04999999999995,
     "max": 431,
-    "mean": 176.12,
+    "mean": 178.58,
     "over_2048": 0
   },
   "gold_sql_token_stats": {
@@ -404,8 +404,8 @@
     "over_2048": 0
   },
   "files": {
-    "train_jsonl_sha256": "e01af11bb8381255ba8379435843621c7ae6f13dd92eb91c34070f1649927efb",
-    "val_jsonl_sha256": "860fd116f08a85fb0b7bde836fe0ec65cb7c64ec2f30a028923f9dd1840496b9",
+    "train_jsonl_sha256": "6f75af7d581d352b8ab849f98e90f37c2a3b87a36eeb2e4c26aca86ae117bdb0",
+    "val_jsonl_sha256": "709ee8a3f658f25f6ab4560e20e95b1dbcd25f905140d0cb1260db9ff0e17592",
     "test_jsonl_sha256": "ec9f76d689ef9d3770f3f139e4e7d664c4b15227b0961c8e4f436d246b7e2338"
   }
 }

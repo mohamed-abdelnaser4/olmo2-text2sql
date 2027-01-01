@@ -1,0 +1,794 @@
+{
+  "base": {
+    "label": "base",
+    "n_predictions": 5851,
+    "counts": {
+      "execution_mismatch": 1456,
+      "execution_match": 1427,
+      "normalized_exact_match": 795,
+      "not_executable_no_insert": 1382,
+      "format_only_mismatch": 632,
+      "excluded_gold_or_context": 903,
+      "pred_exec_error": 560,
+      "pred_invalid_sql": 123
+    },
+    "buckets": {
+      "pred_invalid_sql": [
+        {
+          "id": 27,
+          "cause": "pred_invalid_sql",
+          "sql_complexity": "subqueries",
+          "sql_task_type": "data manipulation",
+          "question": "Insert a new student with a unique student_id, district_id, and mental_health_score, and update the district's average mental health score accordingly.",
+          "schema": "CREATE TABLE school_districts (district_id INT, district_name TEXT, average_mental_health_score DECIMAL(5,2)); CREATE TABLE students (student_id INT, district_id INT, mental_health_score INT);",
+          "gold_sql": "INSERT INTO students (student_id, district_id, mental_health_score) VALUES (12345, 6789, 75); UPDATE school_districts sd SET sd.average_mental_health_score = (SELECT AVG(s.mental_health_score) FROM students s WHERE s.district_id = sd.district_id) WHERE sd.district_id = 6789;",
+          "pred_sql": "INSERT INTO students (student_id, district_id, mental_health_score) VALUES (1, 1, 85); UPDATE school_districts SET average_mental_health_score = 85 WHERE district_id = 1;",
+          "raw": "INSERT INTO students (student_id, district_id, mental_health_score) VALUES (1, 1, 85); UPDATE school_districts SET average_mental_health_score = 85 WHERE district_id = 1;",
+          "pred_exec_error": null
+        },
+        {
+          "id": 134,
+          "cause": "pred_invalid_sql",
+          "sql_complexity": "subqueries",
+          "sql_task_type": "analytics and reporting",
+          "question": "Who are the top 3 authors with the most citations in the Mathematics department in the past 5 years?",
+          "schema": "CREATE TABLE authors (id INT, name VARCHAR(50), department VARCHAR(50)); INSERT INTO authors (id, name, department) VALUES (1, 'Author Name', 'Mathematics'); CREATE TABLE publications (id INT, title VARCHAR(100), author VARCHAR(50), journal VARCHAR(50), year INT, cites INT); INSERT INTO publications (id, title, author, journal, year, cites) VALUES (1, 'Publication Title', 'Author Name', 'Journal Name', 2021, 10);",
+          "gold_sql": "SELECT author, SUM(cites) as total_cites FROM publications WHERE author IN (SELECT name FROM authors WHERE department = 'Mathematics') AND year BETWEEN YEAR(CURRENT_DATE) - 5 AND YEAR(CURRENT_DATE) GROUP BY author ORDER BY total_cites DESC LIMIT 3;",
+          "pred_sql": "SELECT TOP 3 authors.id, authors.name, publications.cites FROM authors INNER JOIN publications ON authors.id = publications.author INNER JOIN department ON publications.department = departments.department WHERE department = 'Mathematics' AND YEAR(published.year) >= 2020 AND YEAR(published.year) <= 2025 GROUP BY authors.id ORDER BY COUNT(*) DESC LIMIT 3;",
+          "raw": "SELECT TOP 3 authors.id, authors.name, publications.cites FROM authors INNER JOIN publications ON authors.id = publications.author INNER JOIN department ON publications.department = departments.department WHERE department = 'Mathematics' AND YEAR(published.year) >= 2020 AND YEAR(published.year) <= 2025 GROUP BY authors.id ORDER BY COUNT(*) DESC LIMIT 3;",
+          "pred_exec_error": null
+        },
+        {
+          "id": 260,
+          "cause": "pred_invalid_sql",
+          "sql_complexity": "single join",
+          "sql_task_type": "analytics and reporting",
+          "question": "Who are the top 3 customers by total purchases from the 'Green Earth' dispensary?",
+          "schema": "CREATE TABLE Customers (CustomerID INT, CustomerName VARCHAR(255)); CREATE TABLE Purchases (PurchaseID INT, CustomerID INT, DispensaryName VARCHAR(255), TotalPaid DECIMAL(10,2)); INSERT INTO Customers (CustomerID, CustomerName) VALUES (1, 'John Doe'), (2, 'Jane Smith'), (3, 'Jim Brown'), (4, 'Jake White'); INSERT INTO Purchases (PurchaseID, CustomerID, DispensaryName, TotalPaid) VALUES (1, 1, 'Green Earth', 100.00), (2, 1, 'Green Earth', 200.00), (3, 2, 'Green Earth', 150.00), (4, 3, 'Green Earth', 50.00), (5, 4, 'Green Earth', 300.00);",
+          "gold_sql": "SELECT CustomerName, SUM(TotalPaid) AS TotalPurchases FROM Customers JOIN Purchases ON Customers.CustomerID = Purchases.CustomerID WHERE DispensaryName = 'Green Earth' GROUP BY CustomerName ORDER BY TotalPurchases DESC LIMIT 3;",
+          "pred_sql": "SELECT TOP 3 Customers.CustomerName FROM Purchases WHERE DispensaryName = 'Green Earth' GROUP BY Customers.CustomerID ORDER BY SUM(PurchaseTotal) DESC LIMIT 3;",
+          "raw": "SELECT TOP 3 Customers.CustomerName FROM Purchases WHERE DispensaryName = 'Green Earth' GROUP BY Customers.CustomerID ORDER BY SUM(PurchaseTotal) DESC LIMIT 3;",
+          "pred_exec_error": null
+        },
+        {
+          "id": 325,
+          "cause": "pred_invalid_sql",
+          "sql_complexity": "subqueries",
+          "sql_task_type": "analytics and reporting",
+          "question": "Display the number of sustainable menu items for each restaurant and the percentage of the menu that is sustainable.",
+          "schema": "CREATE TABLE Restaurants (RestaurantID int, RestaurantName varchar(255)); CREATE TABLE MenuItems (MenuID int, MenuName varchar(255), RestaurantID int, IsSustainable bit);",
+          "gold_sql": "SELECT R.RestaurantName, COUNT(MI.IsSustainable) as SustainableCount, (COUNT(MI.IsSustainable) * 100.0 / (SELECT COUNT(*) FROM MenuItems WHERE RestaurantID = R.RestaurantID)) as SustainablePercentage FROM Restaurants R INNER JOIN MenuItems MI ON R.RestaurantID = MI.RestaurantID GROUP BY R.RestaurantID;",
+          "pred_sql": "SELECT RestaurantID, COUNT(*) as SustainableCount, SUM(COUNT(*) * (1 IF(IsSustainable, 1, 0)) / SUM(COUNT(*))) as PercentageSustainable",
+          "raw": "SELECT RestaurantID, COUNT(*) as SustainableCount, SUM(COUNT(*) * (1 IF(IsSustainable, 1, 0)) / SUM(COUNT(*))) as PercentageSustainable",
+          "pred_exec_error": null
+        },
+        {
+          "id": 364,
+          "cause": "pred_invalid_sql",
+          "sql_complexity": "single join",
+          "sql_task_type": "analytics and reporting",
+          "question": "List the top 3 ports with the highest total gross tonnage of container vessels.",
+          "schema": "CREATE TABLE Port (PortID INT, PortName VARCHAR(50), City VARCHAR(50), Country VARCHAR(50)); INSERT INTO Port (PortID, PortName, City, Country) VALUES (1, 'Port of Los Angeles', 'Los Angeles', 'USA'); INSERT INTO Port (PortID, PortName, City, Country) VALUES (2, 'Port of Rotterdam', 'Rotterdam', 'Netherlands'); CREATE TABLE Vessel (VesselID INT, VesselName VARCHAR(50), GrossTonnage INT, VesselType VARCHAR(50), PortID INT); INSERT INTO Vessel (VesselID, VesselName, GrossTonnage, VesselType, PortID) VALUES (1, 'Ever Ace', 235000, 'Container', 1); INSERT INTO Vessel (VesselID, VesselName, GrossTonnage, VesselType, PortID) VALUES (2, 'Algeciras', 128000, 'Ro-Ro', 2);",
+          "gold_sql": "SELECT p.PortName, SUM(v.GrossTonnage) AS TotalGrossTonnage FROM Vessel v JOIN Port p ON v.PortID = p.PortID WHERE VesselType = 'Container' GROUP BY p.PortName ORDER BY TotalGrossTonnage DESC LIMIT 3;",
+          "pred_sql": "SELECT TOP 3 VesselName FROM Vessel ORDER BY GrossTonnage DESC LIMIT 1",
+          "raw": "SELECT TOP 3 VesselName FROM Vessel ORDER BY GrossTonnage DESC LIMIT 1",
+          "pred_exec_error": null
+        }
+      ],
+      "pred_exec_error": [
+        {
+          "id": 18,
+          "cause": "pred_exec_error",
+          "sql_complexity": "window functions",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the maximum daily investment for each client?",
+          "schema": "CREATE TABLE daily_investments (client_id INT, date DATE, investment FLOAT); INSERT INTO daily_investments (client_id, date, investment) VALUES (1, '2022-01-01', 1000.00), (1, '2022-01-02', 2000.00), (2, '2022-01-01', 3000.00), (2, '2022-01-02', 4000.00);",
+          "gold_sql": "SELECT client_id, MAX(investment) OVER (PARTITION BY client_id ORDER BY client_id) as max_daily_investment FROM daily_investments;",
+          "pred_sql": "SELECT MAX(investment) FROM daily_investments WHERE client_id = ?;",
+          "raw": "SELECT MAX(investment) FROM daily_investments WHERE client_id = ?;",
+          "pred_exec_error": "ProgrammingError: Incorrect number of bindings supplied. The current statement uses 1, and there are 0 supplied."
+        },
+        {
+          "id": 19,
+          "cause": "pred_exec_error",
+          "sql_complexity": "single join",
+          "sql_task_type": "analytics and reporting",
+          "question": "List the ports with their total cargo weight for 'Fruit' type from the 'CARGO_HANDLING' table.",
+          "schema": "CREATE TABLE PORTS (ID INT, PortName VARCHAR(30)); CREATE TABLE CARGO_HANDLING (ID INT, PortID INT, CargoType VARCHAR(10), Weight INT); INSERT INTO PORTS (ID, PortName) VALUES (1, 'PortA'), (2, 'PortB'), (3, 'PortC'); INSERT INTO CARGO_HANDLING (ID, PortID, CargoType, Weight) VALUES (1, 1, 'Fruit', 100), (2, 1, 'Fruit', 200), (3, 2, 'Fruit', 300);",
+          "gold_sql": "SELECT P.PortName, SUM(CH.Weight) FROM PORTS P JOIN CARGO_HANDLING CH ON P.ID = CH.PortID WHERE CH.CargoType = 'Fruit' GROUP BY P.PortName;",
+          "pred_sql": "SELECT PortName, SUM(CargoWeight) as Total_Cargo FROM CARGO_HANDLING WHERE CargoType = 'Fruit';",
+          "raw": "SELECT PortName, SUM(CargoWeight) as Total_Cargo FROM CARGO_HANDLING WHERE CargoType = 'Fruit';",
+          "pred_exec_error": "OperationalError: no such column: PortName"
+        },
+        {
+          "id": 35,
+          "cause": "pred_exec_error",
+          "sql_complexity": "aggregation",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the average running speed for each player in the 2020 World Cup?",
+          "schema": "CREATE TABLE world_cup (player VARCHAR(255), match_id INT, running_speed FLOAT); INSERT INTO world_cup (player, match_id, running_speed) VALUES ('Messi', 1, 25), ('Messi', 2, 26), ('Ronaldo', 1, 24), ('Ronaldo', 2, 27);",
+          "gold_sql": "SELECT player, AVG(running_speed) FROM world_cup GROUP BY player;",
+          "pred_sql": "SELECT AVG(running_speed) as average_running_speed FROM world_cup WHERE year = '2020'",
+          "raw": "SELECT AVG(running_speed) as average_running_speed FROM world_cup WHERE year = '2020'",
+          "pred_exec_error": "OperationalError: no such column: year"
+        },
+        {
+          "id": 44,
+          "cause": "pred_exec_error",
+          "sql_complexity": "subqueries",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the number of female faculty members in the Physics department who have not been awarded any research grants?",
+          "schema": "CREATE TABLE faculty (id INT, name VARCHAR(50), department VARCHAR(50), gender VARCHAR(10)); INSERT INTO faculty (id, name, department, gender) VALUES (1, 'Alice', 'Physics', 'Female'); INSERT INTO faculty (id, name, department, gender) VALUES (2, 'Bob', 'Physics', 'Male'); CREATE TABLE research_grants (id INT, faculty_id INT, amount DECIMAL(10,2)); INSERT INTO research_grants (id, faculty_id, amount) VALUES (1, 2, 10000.00);",
+          "gold_sql": "SELECT COUNT(*) FROM faculty f1 WHERE f1.department = 'Physics' AND f1.gender = 'Female' AND NOT EXISTS (SELECT 1 FROM research_grants rg WHERE rg.faculty_id = f1.id);",
+          "pred_sql": "SELECT COUNT(*) FROM research_grants WHERE department = 'Physics' AND gender = 'Female' AND faculty_id NOT IN (SELECT faculty_id FROM faculty WHERE department = 'Physics' AND gender = 'Female');",
+          "raw": "SELECT COUNT(*) FROM research_grants WHERE department = 'Physics' AND gender = 'Female' AND faculty_id NOT IN (SELECT faculty_id FROM faculty WHERE department = 'Physics' AND gender = 'Female');",
+          "pred_exec_error": "OperationalError: no such column: department"
+        },
+        {
+          "id": 47,
+          "cause": "pred_exec_error",
+          "sql_complexity": "window functions",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the average number of visitor reviews for heritage sites in each category?",
+          "schema": "CREATE TABLE HeritageSitesReviews (ID INT, SiteName VARCHAR(100), Category VARCHAR(50), Reviews INT); INSERT INTO HeritageSitesReviews (ID, SiteName, Category, Reviews) VALUES (1, 'Machu Picchu', 'Archaeological', 5000); INSERT INTO HeritageSitesReviews (ID, SiteName, Category, Reviews) VALUES (2, 'Taj Mahal', 'Architectural', 8000);",
+          "gold_sql": "SELECT Category, AVG(Reviews) OVER (PARTITION BY Category) AS AvgReviews FROM HeritageSitesReviews;",
+          "pred_sql": "SELECT AVG(ReducesReviews) FROM HeritageSitesReviews WHERE Category = 'Architectural' AND Reviews > 0;",
+          "raw": "SELECT AVG(ReducesReviews) FROM HeritageSitesReviews WHERE Category = 'Architectural' AND Reviews > 0;",
+          "pred_exec_error": "OperationalError: no such column: ReducesReviews"
+        }
+      ],
+      "execution_mismatch": [
+        {
+          "id": 1,
+          "cause": "execution_mismatch",
+          "sql_complexity": "basic SQL",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the average explainability score of creative AI applications in 'Europe' and 'North America' in the 'creative_ai' table?",
+          "schema": "CREATE TABLE creative_ai (application_id INT, name TEXT, region TEXT, explainability_score FLOAT); INSERT INTO creative_ai (application_id, name, region, explainability_score) VALUES (1, 'ApplicationX', 'Europe', 0.87), (2, 'ApplicationY', 'North America', 0.91), (3, 'ApplicationZ', 'Europe', 0.84), (4, 'ApplicationAA', 'North America', 0.93), (5, 'ApplicationAB', 'Europe', 0.89);",
+          "gold_sql": "SELECT AVG(explainability_score) FROM creative_ai WHERE region IN ('Europe', 'North America');",
+          "pred_sql": "SELECT AVG(explainability_score) FROM creative_ai WHERE region = 'Europe' AND application_id IN (1, 2, 3, 4, 5);",
+          "raw": "SELECT AVG(explainability_score) FROM creative_ai WHERE region = 'Europe' AND application_id IN (1, 2, 3, 4, 5);",
+          "pred_exec_error": null
+        },
+        {
+          "id": 3,
+          "cause": "execution_mismatch",
+          "sql_complexity": "aggregation",
+          "sql_task_type": "analytics and reporting",
+          "question": "How many accidents have been recorded for SpaceX and Blue Origin rocket launches?",
+          "schema": "CREATE TABLE Accidents (id INT, launch_provider VARCHAR(255), year INT, description TEXT); INSERT INTO Accidents (id, launch_provider, year, description) VALUES (1, 'SpaceX', 2015, 'Falcon 9 explosion'), (2, 'Blue Origin', 2011, 'Propulsion system failure'), (3, 'SpaceX', 2016, 'Falcon 9 explosion');",
+          "gold_sql": "SELECT launch_provider, COUNT(*) FROM Accidents GROUP BY launch_provider;",
+          "pred_sql": "SELECT COUNT(*) FROM Accidents WHERE launch_provider = 'SpaceX' OR launch_provider = 'Blue Origin'",
+          "raw": "SELECT COUNT(*) FROM Accidents WHERE launch_provider = 'SpaceX' OR launch_provider = 'Blue Origin'",
+          "pred_exec_error": null
+        },
+        {
+          "id": 10,
+          "cause": "execution_mismatch",
+          "sql_complexity": "basic SQL",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the average number of publications per researcher for researchers working at the 'National Geographic' organization?",
+          "schema": "CREATE TABLE researchers (id INT, name VARCHAR(255), organization VARCHAR(255), publications INT); INSERT INTO researchers (id, name, organization, publications) VALUES (1, 'Alice Johnson', 'NOAA', 25); INSERT INTO researchers (id, name, organization, publications) VALUES (2, 'Bob Smith', 'University of Miami', 30); INSERT INTO researchers (id, name, organization, publications) VALUES (3, 'Charlie Brown', 'National Geographic', 50);",
+          "gold_sql": "SELECT organization, AVG(publications) as avg_publications FROM researchers WHERE organization = 'National Geographic';",
+          "pred_sql": "SELECT AVG(publications) FROM researchers WHERE organization = 'National Geographic';",
+          "raw": "SELECT AVG(publications) FROM researchers WHERE organization = 'National Geographic';",
+          "pred_exec_error": null
+        },
+        {
+          "id": 11,
+          "cause": "execution_mismatch",
+          "sql_complexity": "basic SQL",
+          "sql_task_type": "analytics and reporting",
+          "question": "How many decentralized applications have been downloaded from the 'Asia-Pacific' region?",
+          "schema": "CREATE TABLE dapp_ranking (dapp_id INT, dapp_name VARCHAR(50), dapp_category VARCHAR(30), dapp_rating DECIMAL(3,2), dapp_downloads INT, dapp_region VARCHAR(30)); INSERT INTO dapp_ranking (dapp_id, dapp_name, dapp_category, dapp_rating, dapp_downloads, dapp_region) VALUES (1, 'AsiaPacificDapp', 'Social', 4.3, 2000000, 'Asia-Pacific');",
+          "gold_sql": "SELECT SUM(dapp_downloads) FROM dapp_ranking WHERE dapp_region = 'Asia-Pacific';",
+          "pred_sql": "SELECT COUNT(*) FROM dapp_ranking WHERE dapp_region = 'Asia-Pacific';",
+          "raw": "SELECT COUNT(*) FROM dapp_ranking WHERE dapp_region = 'Asia-Pacific';",
+          "pred_exec_error": null
+        },
+        {
+          "id": 22,
+          "cause": "execution_mismatch",
+          "sql_complexity": "aggregation",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the sum of investments in healthcare for each region?",
+          "schema": "CREATE TABLE investments (id INT, sector VARCHAR(20), amount DECIMAL(10,2), region VARCHAR(30)); INSERT INTO investments (id, sector, amount, region) VALUES (1, 'Education', 5000.00, 'North America'), (2, 'Healthcare', 7000.00, 'Europe'), (3, 'Education', 6000.00, 'Asia'), (4, 'Healthcare', 8000.00, 'North America'), (5, 'Healthcare', 9000.00, 'Europe');",
+          "gold_sql": "SELECT i.region, SUM(i.amount) FROM investments i WHERE i.sector = 'Healthcare' GROUP BY i.region;",
+          "pred_sql": "SELECT region, SUM(amount) as healthcare_sum\nFROM investments\nWHERE sector = 'Healthcare';",
+          "raw": "SELECT region, SUM(amount) as healthcare_sum\nFROM investments\nWHERE sector = 'Healthcare';",
+          "pred_exec_error": null
+        }
+      ],
+      "format_only_mismatch": [
+        {
+          "id": 7,
+          "cause": "format_only_mismatch",
+          "sql_complexity": "aggregation",
+          "sql_task_type": "analytics and reporting",
+          "question": "Identify the top 2 plants with the highest CO2 emissions per ton produced.",
+          "schema": "CREATE TABLE co2_emissions (id INT PRIMARY KEY, plant_name VARCHAR(255), chemical_name VARCHAR(255), co2_emission_per_ton_produced DECIMAL(5,2)); INSERT INTO co2_emissions (id, plant_name, chemical_name, co2_emission_per_ton_produced) VALUES (1, 'Plant A', 'Nitric Acid', 2.3); INSERT INTO co2_emissions (id, plant_name, chemical_name, co2_emission_per_ton_produced) VALUES (2, 'Plant B', 'Acetic Acid', 1.8);",
+          "gold_sql": "SELECT plant_name, SUM(co2_emission_per_ton_produced) AS total_co2_emission FROM co2_emissions GROUP BY plant_name ORDER BY total_co2_emission DESC LIMIT 2;",
+          "pred_sql": "SELECT plant_name, CO2_emission_per_ton_produced FROM co2_emissions ORDER BY CO2_emission_per_ton_produced DESC LIMIT 2;",
+          "raw": "SELECT plant_name, CO2_emission_per_ton_produced FROM co2_emissions ORDER BY CO2_emission_per_ton_produced DESC LIMIT 2;",
+          "pred_exec_error": null
+        },
+        {
+          "id": 12,
+          "cause": "format_only_mismatch",
+          "sql_complexity": "basic SQL",
+          "sql_task_type": "analytics and reporting",
+          "question": "Identify forests in Canada or the United States with an area larger than 1 million hectares?",
+          "schema": "CREATE TABLE forests (id INT, name VARCHAR(255), hectares FLOAT, country VARCHAR(255)); INSERT INTO forests (id, name, hectares, country) VALUES (1, 'Amazon Rainforest', 5500000.0, 'Brazil'), (2, 'Daintree Rainforest', 120000.0, 'Australia'), (3, 'Yellowstone', 894000.0, 'USA'), (4, 'Banff National Park', 664000.0, 'Canada');",
+          "gold_sql": "SELECT forests.name FROM forests WHERE (forests.country = 'Canada' OR forests.country = 'USA') AND forests.hectares > 1000000;",
+          "pred_sql": "SELECT forests.* FROM forests WHERE country IN ('Canada', 'United States') AND hectares > 1000000.0;",
+          "raw": "SELECT forests.* FROM forests WHERE country IN ('Canada', 'United States') AND hectares > 1000000.0;",
+          "pred_exec_error": null
+        },
+        {
+          "id": 15,
+          "cause": "format_only_mismatch",
+          "sql_complexity": "basic SQL",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the average cybersecurity contract value?",
+          "schema": "CREATE TABLE contracts (id INT, category VARCHAR(255), value DECIMAL(10,2));INSERT INTO contracts (id, category, value) VALUES (1, 'Aircraft', 5000000.00), (2, 'Missiles', 2000000.00), (3, 'Shipbuilding', 8000000.00), (4, 'Cybersecurity', 3000000.00), (5, 'Aircraft', 6000000.00), (6, 'Shipbuilding', 9000000.00);",
+          "gold_sql": "SELECT AVG(value) as avg_value FROM contracts WHERE category = 'Cybersecurity';",
+          "pred_sql": "SELECT AVG(value) FROM contracts WHERE category = 'Cybersecurity';",
+          "raw": "SELECT AVG(value) FROM contracts WHERE category = 'Cybersecurity';",
+          "pred_exec_error": null
+        },
+        {
+          "id": 20,
+          "cause": "format_only_mismatch",
+          "sql_complexity": "aggregation",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the minimum fuel consumption of container ships built in 2016, grouped by container type?",
+          "schema": "CREATE TABLE container_ships (ship_id INT, ship_name VARCHAR(255), ship_builder VARCHAR(255), year INT, container_type VARCHAR(255), fuel_consumption INT);INSERT INTO container_ships (ship_id, ship_name, ship_builder, year, container_type, fuel_consumption) VALUES (1, 'Ever Golden', 'Imabari Shipbuilding', 2016, 'dry', 230), (2, 'HMM Oslo', 'Hyundai Heavy Industries', 2016, 'refrigerated', 250);",
+          "gold_sql": "SELECT container_type, MIN(fuel_consumption) FROM container_ships WHERE year = 2016 GROUP BY container_type;",
+          "pred_sql": "SELECT container_type, MIN(fuel_consumption) as min_fuel FROM container_ships WHERE year = 2016 GROUP BY container_type;",
+          "raw": "SELECT container_type, MIN(fuel_consumption) as min_fuel FROM container_ships WHERE year = 2016 GROUP BY container_type;",
+          "pred_exec_error": null
+        },
+        {
+          "id": 48,
+          "cause": "format_only_mismatch",
+          "sql_complexity": "basic SQL",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the distribution of language preservation initiatives by initiative type?",
+          "schema": "CREATE TABLE language_preservation (id INT, language VARCHAR(255), initiative VARCHAR(255), country VARCHAR(255)); INSERT INTO language_preservation (id, language, initiative, country) VALUES (1, 'Quechua', 'Quechua Education', 'Peru'), (2, 'Gaelic', 'Gaelic Language Revitalization', 'Scotland'); CREATE VIEW language_preservation_by_initiative AS SELECT initiative, COUNT(*) as initiative_count FROM language_preservation GROUP BY initiative;",
+          "gold_sql": "SELECT initiative, initiative_count FROM language_preservation_by_initiative;",
+          "pred_sql": "SELECT initiative, COUNT(*) as initiative_count FROM language_preservation GROUP BY initiative;",
+          "raw": "SELECT initiative, COUNT(*) as initiative_count FROM language_preservation GROUP BY initiative;",
+          "pred_exec_error": null
+        }
+      ]
+    }
+  },
+  "finetuned": {
+    "label": "finetuned",
+    "n_predictions": 5851,
+    "counts": {
+      "execution_mismatch": 980,
+      "execution_match": 2372,
+      "normalized_exact_match": 1287,
+      "not_executable_no_insert": 1405,
+      "format_only_mismatch": 1085,
+      "excluded_gold_or_context": 927,
+      "pred_exec_error": 135,
+      "pred_invalid_sql": 32
+    },
+    "buckets": {
+      "pred_invalid_sql": [
+        {
+          "id": 323,
+          "cause": "pred_invalid_sql",
+          "sql_complexity": "single join",
+          "sql_task_type": "analytics and reporting",
+          "question": "Find the number of co-owned properties sold in each neighborhood in the last year.",
+          "schema": "CREATE TABLE Neighborhoods (NeighborhoodID INT, NeighborhoodName VARCHAR(255)); CREATE TABLE Properties (PropertyID INT, NeighborhoodID INT, Sold DATE, CoOwned BOOLEAN);",
+          "gold_sql": "SELECT NeighborhoodName, COUNT(*) AS CoOwnedPropertiesSoldCount FROM Properties JOIN Neighborhoods ON Properties.NeighborhoodID = Neighborhoods.NeighborhoodID WHERE CoOwned = 1 AND Sold >= DATEADD(year, -1, CURRENT_TIMESTAMP) GROUP BY NeighborhoodName;",
+          "pred_sql": "SELECT NeighborhoodName, COUNT(*) FROM Properties JOIN Neighborhoods ON Properties.NeighborhoodID = Neighborhoods.NeighborhoodID WHERE Sold >= DATE('now', 1 year ago) AND CoOwned = TRUE GROUP BY NeighborhoodName;",
+          "raw": "SELECT NeighborhoodName, COUNT(*) FROM Properties JOIN Neighborhoods ON Properties.NeighborhoodID = Neighborhoods.NeighborhoodID WHERE Sold >= DATE('now', 1 year ago) AND CoOwned = TRUE GROUP BY NeighborhoodName;",
+          "pred_exec_error": null
+        },
+        {
+          "id": 404,
+          "cause": "pred_invalid_sql",
+          "sql_complexity": "basic SQL",
+          "sql_task_type": "analytics and reporting",
+          "question": "How many new fans have signed up for the fan club in the last 30 days, sorted by their sign-up date?",
+          "schema": "CREATE TABLE fan_club_members (id INT, sign_up_date DATE);",
+          "gold_sql": "SELECT COUNT(*) FROM fan_club_members WHERE sign_up_date >= CURDATE() - INTERVAL 30 DAY ORDER BY sign_up_date;",
+          "pred_sql": "SELECT sign_up_date, COUNT(*) as new_fans FROM fan_club_members WHERE sign_up_date >= DATE('now', 30 days) GROUP BY sign_up_date ORDER BY sign_up_date;",
+          "raw": "SELECT sign_up_date, COUNT(*) as new_fans FROM fan_club_members WHERE sign_up_date >= DATE('now', 30 days) GROUP BY sign_up_date ORDER BY sign_up_date;",
+          "pred_exec_error": null
+        },
+        {
+          "id": 519,
+          "cause": "pred_invalid_sql",
+          "sql_complexity": "single join",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the total number of auto shows attended by each manufacturer?",
+          "schema": "CREATE TABLE Auto_Shows (id INT, manufacturer VARCHAR(50), show_name VARCHAR(50), year INT); CREATE TABLE Manufacturers (id INT, name VARCHAR(50));",
+          "gold_sql": "SELECT Manufacturers.name, COUNT(DISTINCT Auto_Shows.show_name) FROM Auto_Shows JOIN Manufacturers ON Auto_Shows.manufacturer = Manufacturers.name GROUP BY Manufacturers.name;",
+          "pred_sql": "SELECT m.name, COUNT(*) as total_shows FROM Auto_Shows AS AS JOIN Manufacturers AS m ON AS.year = m.id GROUP BY m.name;",
+          "raw": "SELECT m.name, COUNT(*) as total_shows FROM Auto_Shows AS AS JOIN Manufacturers AS m ON AS.year = m.id GROUP BY m.name;",
+          "pred_exec_error": null
+        },
+        {
+          "id": 733,
+          "cause": "pred_invalid_sql",
+          "sql_complexity": "basic SQL",
+          "sql_task_type": "data definition",
+          "question": "Generate a table 'threat_analysis' to store detailed analysis of threat intelligence metrics",
+          "schema": "CREATE TABLE threat_analysis (id INT PRIMARY KEY, analysis_date DATE, threat_level VARCHAR(10), analysis TEXT);",
+          "gold_sql": "CREATE TABLE threat_analysis (id INT PRIMARY KEY, analysis_date DATE, threat_level VARCHAR(10), analysis TEXT);",
+          "pred_sql": "CREATE TABLE threat_analysis_detailed (analysis_date DATE, threat_level VARCHAR(10), threat_level_details TEXT, threat_level_description TEXT, threat_level_summary TEXT, threat_level_summary_description TEXT, threat_level_summary_description_description TEXT, threat_level_summary_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT,",
+          "raw": "CREATE TABLE threat_analysis_detailed (analysis_date DATE, threat_level VARCHAR(10), threat_level_details TEXT, threat_level_description TEXT, threat_level_summary TEXT, threat_level_summary_description TEXT, threat_level_summary_description_description TEXT, threat_level_summary_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT, threat_level_summary_description_description_description TEXT,",
+          "pred_exec_error": null
+        },
+        {
+          "id": 741,
+          "cause": "pred_invalid_sql",
+          "sql_complexity": "single join",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the total number of volunteer signups in each region in 2028, including any duplicates?",
+          "schema": "CREATE TABLE Volunteers (VolunteerID INT, Name TEXT, Region TEXT);CREATE TABLE VolunteerSignups (SignupID INT, VolunteerID INT, SignupDate DATE);",
+          "gold_sql": "SELECT V.Region, COUNT(V.VolunteerID) as TotalSignups  FROM Volunteers V JOIN VolunteerSignups S ON V.VolunteerID = S.VolunteerID WHERE YEAR(SignupDate) = 2028 GROUP BY V.Region;",
+          "pred_sql": "SELECT V.Region, COUNT(V.VolunteerID) as TotalSignups FROM Volunteers V INNER JOIN VolunteerSignups VS ON V.VolunteerID = VS.VolunteerID GROUP BY V.Region HAVING COUNT(DISTINCT VS SignupDate) = (SELECT COUNT(DISTINCT SignupDate) FROM VolunteerSignups);",
+          "raw": "SELECT V.Region, COUNT(V.VolunteerID) as TotalSignups FROM Volunteers V INNER JOIN VolunteerSignups VS ON V.VolunteerID = VS.VolunteerID GROUP BY V.Region HAVING COUNT(DISTINCT VS SignupDate) = (SELECT COUNT(DISTINCT SignupDate) FROM VolunteerSignups);",
+          "pred_exec_error": null
+        }
+      ],
+      "pred_exec_error": [
+        {
+          "id": 19,
+          "cause": "pred_exec_error",
+          "sql_complexity": "single join",
+          "sql_task_type": "analytics and reporting",
+          "question": "List the ports with their total cargo weight for 'Fruit' type from the 'CARGO_HANDLING' table.",
+          "schema": "CREATE TABLE PORTS (ID INT, PortName VARCHAR(30)); CREATE TABLE CARGO_HANDLING (ID INT, PortID INT, CargoType VARCHAR(10), Weight INT); INSERT INTO PORTS (ID, PortName) VALUES (1, 'PortA'), (2, 'PortB'), (3, 'PortC'); INSERT INTO CARGO_HANDLING (ID, PortID, CargoType, Weight) VALUES (1, 1, 'Fruit', 100), (2, 1, 'Fruit', 200), (3, 2, 'Fruit', 300);",
+          "gold_sql": "SELECT P.PortName, SUM(CH.Weight) FROM PORTS P JOIN CARGO_HANDLING CH ON P.ID = CH.PortID WHERE CH.CargoType = 'Fruit' GROUP BY P.PortName;",
+          "pred_sql": "SELECT PortName, SUM(CargoType = 'Fruit' * Weight) FROM CARGO_HANDLING GROUP BY PortName;",
+          "raw": "SELECT PortName, SUM(CargoType = 'Fruit' * Weight) FROM CARGO_HANDLING GROUP BY PortName;",
+          "pred_exec_error": "OperationalError: no such column: PortName"
+        },
+        {
+          "id": 65,
+          "cause": "pred_exec_error",
+          "sql_complexity": "single join",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the total prize money for esports events of the 'Simulation' genre?",
+          "schema": "CREATE TABLE EsportsEvents (EventID INT PRIMARY KEY, EventName VARCHAR(50), GameName VARCHAR(50), PrizeMoney DECIMAL(10,2), EventDate DATE); INSERT INTO EsportsEvents (EventID, EventName, GameName, PrizeMoney, EventDate) VALUES (1, 'EventA', 'GameA', 10000, '2018-06-01'), (2, 'EventB', 'GameB', 15000, '2019-06-15'), (4, 'EventD', 'GameC', 25000, '2020-01-01'); CREATE TABLE Games (GameID INT PRIMARY KEY, GameName VARCHAR(50), Genre VARCHAR(30), ReleaseDate DATE); INSERT INTO Games (GameID, GameName, Genre, ReleaseDate) VALUES (1, 'GameA', 'Action', '2018-01-01'), (2, 'GameB', 'Adventure', '2019-05-15'), (3, 'GameC', 'Simulation', '2020-01-01');",
+          "gold_sql": "SELECT SUM(PrizeMoney) FROM EsportsEvents JOIN Games ON EsportsEvents.GameName = Games.GameName WHERE Games.Genre = 'Simulation';",
+          "pred_sql": "SELECT SUM(Pricemoney) FROM EsportsEvents JOIN Games ON EsportsEvents.GameName = Games.GameName WHERE Genre = 'Simulation';",
+          "raw": "SELECT SUM(Pricemoney) FROM EsportsEvents JOIN Games ON EsportsEvents.GameName = Games.GameName WHERE Genre = 'Simulation';",
+          "pred_exec_error": "OperationalError: no such column: Pricemoney"
+        },
+        {
+          "id": 72,
+          "cause": "pred_exec_error",
+          "sql_complexity": "aggregation",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the difference in the total quantity of products sold in the 'apparel' category between this year and last year?",
+          "schema": "CREATE TABLE sales(sale_id INT, product_category TEXT, year INT, quantity INT); INSERT INTO sales(sale_id, product_category, year, quantity) VALUES (1, 'Apparel', 2021, 200), (2, 'Apparel', 2021, 300), (3, 'Apparel', 2022, 400), (4, 'Apparel', 2022, 500), (5, 'Electronics', 2021, 100), (6, 'Electronics', 2022, 120);",
+          "gold_sql": "SELECT product_category, (SUM(CASE WHEN year = 2022 THEN quantity ELSE 0 END) - SUM(CASE WHEN year = 2021 THEN quantity ELSE 0 END)) as quantity_diff FROM sales WHERE product_category = 'Apparel' GROUP BY product_category;",
+          "pred_sql": "SELECT (quantity_2022 - quantity_2021) FROM (SELECT quantity FROM sales WHERE product_category = 'Apparel' AND year = 2022) AS quantity_2022, (SELECT quantity FROM sales WHERE product_category = 'Apparel' AND year = 2021) AS quantity_2021;",
+          "raw": "SELECT (quantity_2022 - quantity_2021) FROM (SELECT quantity FROM sales WHERE product_category = 'Apparel' AND year = 2022) AS quantity_2022, (SELECT quantity FROM sales WHERE product_category = 'Apparel' AND year = 2021) AS quantity_2021;",
+          "pred_exec_error": "OperationalError: no such column: quantity_2022"
+        },
+        {
+          "id": 79,
+          "cause": "pred_exec_error",
+          "sql_complexity": "single join",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the maximum weekly wage for workers in the 'retail' industry in unions?",
+          "schema": "CREATE TABLE unions (id INT, name TEXT); CREATE TABLE workers (id INT, union_id INT, industry TEXT, wage FLOAT); INSERT INTO unions (id, name) VALUES (1, 'Union Z'), (2, 'Union AA'), (3, 'Union AB'); INSERT INTO workers (id, union_id, industry, wage) VALUES (1, 1, 'retail', 500), (2, 1, 'retail', 550), (3, 2, 'retail', 600), (4, 2, 'retail', 650), (5, 3, 'retail', 700), (6, 3, 'retail', 750);",
+          "gold_sql": "SELECT MAX(wage) FROM workers JOIN unions ON workers.union_id = unions.id WHERE industry = 'retail';",
+          "pred_sql": "SELECT MAX(wage) FROM workers JOIN unions ON workers.union_id = unions.id WHERE unions.industry = 'retail';",
+          "raw": "SELECT MAX(wage) FROM workers JOIN unions ON workers.union_id = unions.id WHERE unions.industry = 'retail';",
+          "pred_exec_error": "OperationalError: no such column: unions.industry"
+        },
+        {
+          "id": 80,
+          "cause": "pred_exec_error",
+          "sql_complexity": "aggregation",
+          "sql_task_type": "analytics and reporting",
+          "question": "Find the average travel time (in days) for vessels traveling between the Port of Valparaiso and the Port of Singapore in the first half of 2021, ranked by the average travel time in ascending order.",
+          "schema": "CREATE TABLE Routes (route_id INT, departure_port VARCHAR(20), arrival_port VARCHAR(20)); CREATE TABLE VesselTravel (vessel_id INT, route INT, departure_date DATE, travel_time INT); INSERT INTO Routes (route_id, departure_port, arrival_port) VALUES (1, 'Los Angeles', 'Tokyo'), (2, 'Rotterdam', 'New York'), (3, 'Santos', 'Hong Kong'), (4, 'Mumbai', 'Shanghai'), (5, 'Buenos Aires', 'Jakarta'), (6, 'Dakar', 'Lagos'), (7, 'Valparaiso', 'Singapore'); INSERT INTO VesselTravel (vessel_id, route, departure_date, travel_time) VALUES (1, 7, '2021-01-01', 45), (2, 7, '2021-02-01', 46), (3, 7, '2021-03-01', 47), (4, 7, '2021-04-01', 44), (5, 7, '2021-05-01', 45), (6, 7, '2021-06-01', 46);",
+          "gold_sql": "SELECT route, AVG(travel_time) as avg_travel_time FROM VesselTravel WHERE route = 7 AND departure_date >= '2021-01-01' AND departure_date < '2021-07-01' GROUP BY route ORDER BY avg_travel_time ASC;",
+          "pred_sql": "SELECT AVG(travel_time) as avg_travel_time, RANK() OVER (ORDER BY AVG(travel_time) DESC) as travel_time_rank FROM VesselTravel WHERE departure_date BETWEEN '2021-01-01' AND '2021-06-30' AND arrival_port IN ('Valparaiso', 'Singapore') GROUP BY departure_date, arrival_port;",
+          "raw": "SELECT AVG(travel_time) as avg_travel_time, RANK() OVER (ORDER BY AVG(travel_time) DESC) as travel_time_rank FROM VesselTravel WHERE departure_date BETWEEN '2021-01-01' AND '2021-06-30' AND arrival_port IN ('Valparaiso', 'Singapore') GROUP BY departure_date, arrival_port;",
+          "pred_exec_error": "OperationalError: no such column: arrival_port"
+        }
+      ],
+      "execution_mismatch": [
+        {
+          "id": 1,
+          "cause": "execution_mismatch",
+          "sql_complexity": "basic SQL",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the average explainability score of creative AI applications in 'Europe' and 'North America' in the 'creative_ai' table?",
+          "schema": "CREATE TABLE creative_ai (application_id INT, name TEXT, region TEXT, explainability_score FLOAT); INSERT INTO creative_ai (application_id, name, region, explainability_score) VALUES (1, 'ApplicationX', 'Europe', 0.87), (2, 'ApplicationY', 'North America', 0.91), (3, 'ApplicationZ', 'Europe', 0.84), (4, 'ApplicationAA', 'North America', 0.93), (5, 'ApplicationAB', 'Europe', 0.89);",
+          "gold_sql": "SELECT AVG(explainability_score) FROM creative_ai WHERE region IN ('Europe', 'North America');",
+          "pred_sql": "SELECT region, AVG(explainability_score) FROM creative_ai WHERE region IN ('Europe', 'North America') GROUP BY region;",
+          "raw": "SELECT region, AVG(explainability_score) FROM creative_ai WHERE region IN ('Europe', 'North America') GROUP BY region;",
+          "pred_exec_error": null
+        },
+        {
+          "id": 3,
+          "cause": "execution_mismatch",
+          "sql_complexity": "aggregation",
+          "sql_task_type": "analytics and reporting",
+          "question": "How many accidents have been recorded for SpaceX and Blue Origin rocket launches?",
+          "schema": "CREATE TABLE Accidents (id INT, launch_provider VARCHAR(255), year INT, description TEXT); INSERT INTO Accidents (id, launch_provider, year, description) VALUES (1, 'SpaceX', 2015, 'Falcon 9 explosion'), (2, 'Blue Origin', 2011, 'Propulsion system failure'), (3, 'SpaceX', 2016, 'Falcon 9 explosion');",
+          "gold_sql": "SELECT launch_provider, COUNT(*) FROM Accidents GROUP BY launch_provider;",
+          "pred_sql": "SELECT COUNT(*) FROM Accidents WHERE launch_provider IN ('SpaceX', 'Blue Origin');",
+          "raw": "SELECT COUNT(*) FROM Accidents WHERE launch_provider IN ('SpaceX', 'Blue Origin');",
+          "pred_exec_error": null
+        },
+        {
+          "id": 4,
+          "cause": "execution_mismatch",
+          "sql_complexity": "basic SQL",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the maximum quantity of seafood sold in a single transaction?",
+          "schema": "CREATE TABLE sales (id INT, location VARCHAR(20), quantity INT, price DECIMAL(5,2)); INSERT INTO sales (id, location, quantity, price) VALUES (1, 'Northeast', 50, 12.99), (2, 'Midwest', 75, 19.99), (3, 'West', 120, 14.49);",
+          "gold_sql": "SELECT MAX(quantity) FROM sales;",
+          "pred_sql": "SELECT MAX(quantity) FROM sales WHERE location LIKE '%seafood%';",
+          "raw": "SELECT MAX(quantity) FROM sales WHERE location LIKE '%seafood%';",
+          "pred_exec_error": null
+        },
+        {
+          "id": 10,
+          "cause": "execution_mismatch",
+          "sql_complexity": "basic SQL",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the average number of publications per researcher for researchers working at the 'National Geographic' organization?",
+          "schema": "CREATE TABLE researchers (id INT, name VARCHAR(255), organization VARCHAR(255), publications INT); INSERT INTO researchers (id, name, organization, publications) VALUES (1, 'Alice Johnson', 'NOAA', 25); INSERT INTO researchers (id, name, organization, publications) VALUES (2, 'Bob Smith', 'University of Miami', 30); INSERT INTO researchers (id, name, organization, publications) VALUES (3, 'Charlie Brown', 'National Geographic', 50);",
+          "gold_sql": "SELECT organization, AVG(publications) as avg_publications FROM researchers WHERE organization = 'National Geographic';",
+          "pred_sql": "SELECT AVG(publications) FROM researchers WHERE organization = 'National Geographic';",
+          "raw": "SELECT AVG(publications) FROM researchers WHERE organization = 'National Geographic';",
+          "pred_exec_error": null
+        },
+        {
+          "id": 18,
+          "cause": "execution_mismatch",
+          "sql_complexity": "window functions",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the maximum daily investment for each client?",
+          "schema": "CREATE TABLE daily_investments (client_id INT, date DATE, investment FLOAT); INSERT INTO daily_investments (client_id, date, investment) VALUES (1, '2022-01-01', 1000.00), (1, '2022-01-02', 2000.00), (2, '2022-01-01', 3000.00), (2, '2022-01-02', 4000.00);",
+          "gold_sql": "SELECT client_id, MAX(investment) OVER (PARTITION BY client_id ORDER BY client_id) as max_daily_investment FROM daily_investments;",
+          "pred_sql": "SELECT client_id, MAX(investment) FROM daily_investments GROUP BY client_id;",
+          "raw": "SELECT client_id, MAX(investment) FROM daily_investments GROUP BY client_id;",
+          "pred_exec_error": null
+        }
+      ],
+      "format_only_mismatch": [
+        {
+          "id": 7,
+          "cause": "format_only_mismatch",
+          "sql_complexity": "aggregation",
+          "sql_task_type": "analytics and reporting",
+          "question": "Identify the top 2 plants with the highest CO2 emissions per ton produced.",
+          "schema": "CREATE TABLE co2_emissions (id INT PRIMARY KEY, plant_name VARCHAR(255), chemical_name VARCHAR(255), co2_emission_per_ton_produced DECIMAL(5,2)); INSERT INTO co2_emissions (id, plant_name, chemical_name, co2_emission_per_ton_produced) VALUES (1, 'Plant A', 'Nitric Acid', 2.3); INSERT INTO co2_emissions (id, plant_name, chemical_name, co2_emission_per_ton_produced) VALUES (2, 'Plant B', 'Acetic Acid', 1.8);",
+          "gold_sql": "SELECT plant_name, SUM(co2_emission_per_ton_produced) AS total_co2_emission FROM co2_emissions GROUP BY plant_name ORDER BY total_co2_emission DESC LIMIT 2;",
+          "pred_sql": "SELECT plant_name, co2_emission_per_ton_produced FROM (SELECT plant_name, co2_emission_per_ton_produced, ROW_NUMBER() OVER (ORDER BY co2_emission_per_ton_produced DESC) as rank FROM co2_emissions) as ranked_emissions WHERE rank <= 2;",
+          "raw": "SELECT plant_name, co2_emission_per_ton_produced FROM (SELECT plant_name, co2_emission_per_ton_produced, ROW_NUMBER() OVER (ORDER BY co2_emission_per_ton_produced DESC) as rank FROM co2_emissions) as ranked_emissions WHERE rank <= 2;",
+          "pred_exec_error": null
+        },
+        {
+          "id": 11,
+          "cause": "format_only_mismatch",
+          "sql_complexity": "basic SQL",
+          "sql_task_type": "analytics and reporting",
+          "question": "How many decentralized applications have been downloaded from the 'Asia-Pacific' region?",
+          "schema": "CREATE TABLE dapp_ranking (dapp_id INT, dapp_name VARCHAR(50), dapp_category VARCHAR(30), dapp_rating DECIMAL(3,2), dapp_downloads INT, dapp_region VARCHAR(30)); INSERT INTO dapp_ranking (dapp_id, dapp_name, dapp_category, dapp_rating, dapp_downloads, dapp_region) VALUES (1, 'AsiaPacificDapp', 'Social', 4.3, 2000000, 'Asia-Pacific');",
+          "gold_sql": "SELECT SUM(dapp_downloads) FROM dapp_ranking WHERE dapp_region = 'Asia-Pacific';",
+          "pred_sql": "SELECT dapp_downloads FROM dapp_ranking WHERE dapp_region = 'Asia-Pacific';",
+          "raw": "SELECT dapp_downloads FROM dapp_ranking WHERE dapp_region = 'Asia-Pacific';",
+          "pred_exec_error": null
+        },
+        {
+          "id": 12,
+          "cause": "format_only_mismatch",
+          "sql_complexity": "basic SQL",
+          "sql_task_type": "analytics and reporting",
+          "question": "Identify forests in Canada or the United States with an area larger than 1 million hectares?",
+          "schema": "CREATE TABLE forests (id INT, name VARCHAR(255), hectares FLOAT, country VARCHAR(255)); INSERT INTO forests (id, name, hectares, country) VALUES (1, 'Amazon Rainforest', 5500000.0, 'Brazil'), (2, 'Daintree Rainforest', 120000.0, 'Australia'), (3, 'Yellowstone', 894000.0, 'USA'), (4, 'Banff National Park', 664000.0, 'Canada');",
+          "gold_sql": "SELECT forests.name FROM forests WHERE (forests.country = 'Canada' OR forests.country = 'USA') AND forests.hectares > 1000000;",
+          "pred_sql": "SELECT name FROM forests WHERE country IN ('Canada', 'USA') AND hectares > 1000000.0;",
+          "raw": "SELECT name FROM forests WHERE country IN ('Canada', 'USA') AND hectares > 1000000.0;",
+          "pred_exec_error": null
+        },
+        {
+          "id": 15,
+          "cause": "format_only_mismatch",
+          "sql_complexity": "basic SQL",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the average cybersecurity contract value?",
+          "schema": "CREATE TABLE contracts (id INT, category VARCHAR(255), value DECIMAL(10,2));INSERT INTO contracts (id, category, value) VALUES (1, 'Aircraft', 5000000.00), (2, 'Missiles', 2000000.00), (3, 'Shipbuilding', 8000000.00), (4, 'Cybersecurity', 3000000.00), (5, 'Aircraft', 6000000.00), (6, 'Shipbuilding', 9000000.00);",
+          "gold_sql": "SELECT AVG(value) as avg_value FROM contracts WHERE category = 'Cybersecurity';",
+          "pred_sql": "SELECT AVG(value) FROM contracts WHERE category = 'Cybersecurity';",
+          "raw": "SELECT AVG(value) FROM contracts WHERE category = 'Cybersecurity';",
+          "pred_exec_error": null
+        },
+        {
+          "id": 22,
+          "cause": "format_only_mismatch",
+          "sql_complexity": "aggregation",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the sum of investments in healthcare for each region?",
+          "schema": "CREATE TABLE investments (id INT, sector VARCHAR(20), amount DECIMAL(10,2), region VARCHAR(30)); INSERT INTO investments (id, sector, amount, region) VALUES (1, 'Education', 5000.00, 'North America'), (2, 'Healthcare', 7000.00, 'Europe'), (3, 'Education', 6000.00, 'Asia'), (4, 'Healthcare', 8000.00, 'North America'), (5, 'Healthcare', 9000.00, 'Europe');",
+          "gold_sql": "SELECT i.region, SUM(i.amount) FROM investments i WHERE i.sector = 'Healthcare' GROUP BY i.region;",
+          "pred_sql": "SELECT region, SUM(amount) FROM investments WHERE sector = 'Healthcare' GROUP BY region;",
+          "raw": "SELECT region, SUM(amount) FROM investments WHERE sector = 'Healthcare' GROUP BY region;",
+          "pred_exec_error": null
+        }
+      ]
+    }
+  },
+  "gguf": {
+    "label": "gguf",
+    "n_predictions": 5851,
+    "counts": {
+      "execution_mismatch": 1001,
+      "execution_match": 2360,
+      "normalized_exact_match": 1279,
+      "not_executable_no_insert": 1412,
+      "format_only_mismatch": 1081,
+      "excluded_gold_or_context": 926,
+      "pred_exec_error": 121,
+      "pred_invalid_sql": 31
+    },
+    "buckets": {
+      "pred_invalid_sql": [
+        {
+          "id": 27,
+          "cause": "pred_invalid_sql",
+          "sql_complexity": "subqueries",
+          "sql_task_type": "data manipulation",
+          "question": "Insert a new student with a unique student_id, district_id, and mental_health_score, and update the district's average mental health score accordingly.",
+          "schema": "CREATE TABLE school_districts (district_id INT, district_name TEXT, average_mental_health_score DECIMAL(5,2)); CREATE TABLE students (student_id INT, district_id INT, mental_health_score INT);",
+          "gold_sql": "INSERT INTO students (student_id, district_id, mental_health_score) VALUES (12345, 6789, 75); UPDATE school_districts sd SET sd.average_mental_health_score = (SELECT AVG(s.mental_health_score) FROM students s WHERE s.district_id = sd.district_id) WHERE sd.district_id = 6789;",
+          "pred_sql": "INSERT INTO students (student_id, district_id, mental_health_score) VALUES (1, (SELECT district_id FROM school_districts WHERE district_name = 'School District 1'), (SELECT AVG(mental_health_score) FROM students WHERE student_id = 1)); UPDATE school_districts SET average_mental_health_score = (SELECT AVG(mental_health_score) FROM students WHERE student_id = (SELECT student_id FROM students WHERE student_id = 1)) WHERE district_id = (SELECT district_id FROM students WHERE student_id = 1);",
+          "raw": "INSERT INTO students (student_id, district_id, mental_health_score) VALUES (1, (SELECT district_id FROM school_districts WHERE district_name = 'School District 1'), (SELECT AVG(mental_health_score) FROM students WHERE student_id = 1)); UPDATE school_districts SET average_mental_health_score = (SELECT AVG(mental_health_score) FROM students WHERE student_id = (SELECT student_id FROM students WHERE student_id = 1)) WHERE district_id = (SELECT district_id FROM students WHERE student_id = 1);",
+          "pred_exec_error": null
+        },
+        {
+          "id": 359,
+          "cause": "pred_invalid_sql",
+          "sql_complexity": "subqueries",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the average number of smart contracts developed per developer in Africa?",
+          "schema": "CREATE TABLE developers (id INT, name VARCHAR(50), country VARCHAR(50)); INSERT INTO developers (id, name, country) VALUES (1, 'Eve', 'Nigeria'), (2, 'Frank', 'South Africa'), (3, 'Grace', 'Egypt'); CREATE TABLE smart_contracts (id INT, name VARCHAR(50), developer_id INT); INSERT INTO smart_contracts (id, name, developer_id) VALUES (1, 'SC1', 1), (2, 'SC2', 1), (3, 'SC3', 2), (4, 'SC4', 3);",
+          "gold_sql": "SELECT AVG(sc_per_dev) FROM (SELECT COUNT(*) as sc_per_dev FROM smart_contracts sc INNER JOIN developers d ON sc.developer_id = d.id GROUP BY d.id) as subquery;",
+          "pred_sql": "SELECT AVG(s.c_dev_count) FROM (SELECT COUNT(*) AS s.c_dev_count FROM smart_contracts s WHERE s.developer_id IN (SELECT id FROM developers WHERE country IN ('Nigeria', 'South Africa', 'Egypt')) GROUP BY s.developer_id) AS subquery;",
+          "raw": "SELECT AVG(s.c_dev_count) FROM (SELECT COUNT(*) AS s.c_dev_count FROM smart_contracts s WHERE s.developer_id IN (SELECT id FROM developers WHERE country IN ('Nigeria', 'South Africa', 'Egypt')) GROUP BY s.developer_id) AS subquery;",
+          "pred_exec_error": null
+        },
+        {
+          "id": 404,
+          "cause": "pred_invalid_sql",
+          "sql_complexity": "basic SQL",
+          "sql_task_type": "analytics and reporting",
+          "question": "How many new fans have signed up for the fan club in the last 30 days, sorted by their sign-up date?",
+          "schema": "CREATE TABLE fan_club_members (id INT, sign_up_date DATE);",
+          "gold_sql": "SELECT COUNT(*) FROM fan_club_members WHERE sign_up_date >= CURDATE() - INTERVAL 30 DAY ORDER BY sign_up_date;",
+          "pred_sql": "SELECT sign_up_date, COUNT(*) as new_fans FROM fan_club_members WHERE sign_up_date >= DATE('now', 30 days) GROUP BY sign_up_date ORDER BY sign_up_date;",
+          "raw": "SELECT sign_up_date, COUNT(*) as new_fans FROM fan_club_members WHERE sign_up_date >= DATE('now', 30 days) GROUP BY sign_up_date ORDER BY sign_up_date;",
+          "pred_exec_error": null
+        },
+        {
+          "id": 475,
+          "cause": "pred_invalid_sql",
+          "sql_complexity": "basic SQL",
+          "sql_task_type": "data manipulation",
+          "question": "Delete all records with a best-before date earlier than tomorrow from the FoodSafetyRecords.PerishableGoods table.",
+          "schema": "CREATE TABLE FoodSafetyRecords.PerishableGoods (itemName TEXT, bestBeforeDate DATE);",
+          "gold_sql": "DELETE FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < DATEADD(day, 1, CURDATE());",
+          "pred_sql": "DELETE FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < (SELECT bestBeforeDate FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < (SELECT bestBeforeDate FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < (SELECT bestBeforeDate FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < (SELECT bestBeforeDate FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < (SELECT bestBeforeDate FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < (SELECT bestBeforeDate FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < (SELECT bestBeforeDate FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < (SELECT bestBeforeDate FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < (SELECT bestBeforeDate FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < (SELECT bestBeforeDate FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < (SELECT bestBeforeDate FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < (SELECT bestBeforeDate FROM FoodSafety",
+          "raw": "DELETE FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < (SELECT bestBeforeDate FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < (SELECT bestBeforeDate FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < (SELECT bestBeforeDate FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < (SELECT bestBeforeDate FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < (SELECT bestBeforeDate FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < (SELECT bestBeforeDate FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < (SELECT bestBeforeDate FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < (SELECT bestBeforeDate FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < (SELECT bestBeforeDate FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < (SELECT bestBeforeDate FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < (SELECT bestBeforeDate FROM FoodSafetyRecords.PerishableGoods WHERE bestBeforeDate < (SELECT bestBeforeDate FROM FoodSafety",
+          "pred_exec_error": null
+        },
+        {
+          "id": 492,
+          "cause": "pred_invalid_sql",
+          "sql_complexity": "window functions",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the percentage change in the number of tourists visiting Japan from India between March and April?",
+          "schema": "CREATE TABLE tourism (date DATE, host_country VARCHAR(50), visitor_country VARCHAR(50), number_of_tourists INT); INSERT INTO tourism (date, host_country, visitor_country, number_of_tourists) VALUES ('2022-03-01', 'Japan', 'India', 10000), ('2022-04-01', 'Japan', 'India', 12000);",
+          "gold_sql": "SELECT (SUM(number_of_tourists) - LAG(SUM(number_of_tourists)) OVER (PARTITION BY visitor_country ORDER BY date)) / LAG(SUM(number_of_tourists)) OVER (PARTITION BY visitor_country ORDER BY date) * 100.0 as percentage_change FROM tourism WHERE host_country = 'Japan' AND visitor_country = 'India';",
+          "pred_sql": "SELECT (SUM(CASE WHEN visitor_country = 'India' AND number_of_tourists > 0 THEN 1 ELSE 0 END) - SUM(CASE WHEN visitor_country = 'Japan' AND number_of_tourists > 0 THEN 1 ELSE 0 END) OVER (PARTITION BY host_country) * 100.0 / SUM(CASE WHEN visitor_country = 'India' AND number_of_tourists > 0 THEN 1 ELSE 0 END) OVER (PARTITION BY host_country) AS percentage_change FROM tourism WHERE host_country = 'Japan' AND visitor_country = 'India';",
+          "raw": "SELECT (SUM(CASE WHEN visitor_country = 'India' AND number_of_tourists > 0 THEN 1 ELSE 0 END) - SUM(CASE WHEN visitor_country = 'Japan' AND number_of_tourists > 0 THEN 1 ELSE 0 END) OVER (PARTITION BY host_country) * 100.0 / SUM(CASE WHEN visitor_country = 'India' AND number_of_tourists > 0 THEN 1 ELSE 0 END) OVER (PARTITION BY host_country) AS percentage_change FROM tourism WHERE host_country = 'Japan' AND visitor_country = 'India';",
+          "pred_exec_error": null
+        }
+      ],
+      "pred_exec_error": [
+        {
+          "id": 19,
+          "cause": "pred_exec_error",
+          "sql_complexity": "single join",
+          "sql_task_type": "analytics and reporting",
+          "question": "List the ports with their total cargo weight for 'Fruit' type from the 'CARGO_HANDLING' table.",
+          "schema": "CREATE TABLE PORTS (ID INT, PortName VARCHAR(30)); CREATE TABLE CARGO_HANDLING (ID INT, PortID INT, CargoType VARCHAR(10), Weight INT); INSERT INTO PORTS (ID, PortName) VALUES (1, 'PortA'), (2, 'PortB'), (3, 'PortC'); INSERT INTO CARGO_HANDLING (ID, PortID, CargoType, Weight) VALUES (1, 1, 'Fruit', 100), (2, 1, 'Fruit', 200), (3, 2, 'Fruit', 300);",
+          "gold_sql": "SELECT P.PortName, SUM(CH.Weight) FROM PORTS P JOIN CARGO_HANDLING CH ON P.ID = CH.PortID WHERE CH.CargoType = 'Fruit' GROUP BY P.PortName;",
+          "pred_sql": "SELECT PortName, SUM(CargoType = 'Fruit' * Weight) FROM CARGO_HANDLING GROUP BY PortName;",
+          "raw": "SELECT PortName, SUM(CargoType = 'Fruit' * Weight) FROM CARGO_HANDLING GROUP BY PortName;",
+          "pred_exec_error": "OperationalError: no such column: PortName"
+        },
+        {
+          "id": 65,
+          "cause": "pred_exec_error",
+          "sql_complexity": "single join",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the total prize money for esports events of the 'Simulation' genre?",
+          "schema": "CREATE TABLE EsportsEvents (EventID INT PRIMARY KEY, EventName VARCHAR(50), GameName VARCHAR(50), PrizeMoney DECIMAL(10,2), EventDate DATE); INSERT INTO EsportsEvents (EventID, EventName, GameName, PrizeMoney, EventDate) VALUES (1, 'EventA', 'GameA', 10000, '2018-06-01'), (2, 'EventB', 'GameB', 15000, '2019-06-15'), (4, 'EventD', 'GameC', 25000, '2020-01-01'); CREATE TABLE Games (GameID INT PRIMARY KEY, GameName VARCHAR(50), Genre VARCHAR(30), ReleaseDate DATE); INSERT INTO Games (GameID, GameName, Genre, ReleaseDate) VALUES (1, 'GameA', 'Action', '2018-01-01'), (2, 'GameB', 'Adventure', '2019-05-15'), (3, 'GameC', 'Simulation', '2020-01-01');",
+          "gold_sql": "SELECT SUM(PrizeMoney) FROM EsportsEvents JOIN Games ON EsportsEvents.GameName = Games.GameName WHERE Games.Genre = 'Simulation';",
+          "pred_sql": "SELECT SUM(Pricemoney) FROM EsportsEvents JOIN Games ON EsportsEvents.GameName = Games.GameName WHERE Games.Genre = 'Simulation';",
+          "raw": "SELECT SUM(Pricemoney) FROM EsportsEvents JOIN Games ON EsportsEvents.GameName = Games.GameName WHERE Games.Genre = 'Simulation';",
+          "pred_exec_error": "OperationalError: no such column: Pricemoney"
+        },
+        {
+          "id": 79,
+          "cause": "pred_exec_error",
+          "sql_complexity": "single join",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the maximum weekly wage for workers in the 'retail' industry in unions?",
+          "schema": "CREATE TABLE unions (id INT, name TEXT); CREATE TABLE workers (id INT, union_id INT, industry TEXT, wage FLOAT); INSERT INTO unions (id, name) VALUES (1, 'Union Z'), (2, 'Union AA'), (3, 'Union AB'); INSERT INTO workers (id, union_id, industry, wage) VALUES (1, 1, 'retail', 500), (2, 1, 'retail', 550), (3, 2, 'retail', 600), (4, 2, 'retail', 650), (5, 3, 'retail', 700), (6, 3, 'retail', 750);",
+          "gold_sql": "SELECT MAX(wage) FROM workers JOIN unions ON workers.union_id = unions.id WHERE industry = 'retail';",
+          "pred_sql": "SELECT MAX(wage) FROM workers JOIN unions ON workers.union_id = unions.id WHERE unions.industry = 'retail';",
+          "raw": "SELECT MAX(wage) FROM workers JOIN unions ON workers.union_id = unions.id WHERE unions.industry = 'retail';",
+          "pred_exec_error": "OperationalError: no such column: unions.industry"
+        },
+        {
+          "id": 80,
+          "cause": "pred_exec_error",
+          "sql_complexity": "aggregation",
+          "sql_task_type": "analytics and reporting",
+          "question": "Find the average travel time (in days) for vessels traveling between the Port of Valparaiso and the Port of Singapore in the first half of 2021, ranked by the average travel time in ascending order.",
+          "schema": "CREATE TABLE Routes (route_id INT, departure_port VARCHAR(20), arrival_port VARCHAR(20)); CREATE TABLE VesselTravel (vessel_id INT, route INT, departure_date DATE, travel_time INT); INSERT INTO Routes (route_id, departure_port, arrival_port) VALUES (1, 'Los Angeles', 'Tokyo'), (2, 'Rotterdam', 'New York'), (3, 'Santos', 'Hong Kong'), (4, 'Mumbai', 'Shanghai'), (5, 'Buenos Aires', 'Jakarta'), (6, 'Dakar', 'Lagos'), (7, 'Valparaiso', 'Singapore'); INSERT INTO VesselTravel (vessel_id, route, departure_date, travel_time) VALUES (1, 7, '2021-01-01', 45), (2, 7, '2021-02-01', 46), (3, 7, '2021-03-01', 47), (4, 7, '2021-04-01', 44), (5, 7, '2021-05-01', 45), (6, 7, '2021-06-01', 46);",
+          "gold_sql": "SELECT route, AVG(travel_time) as avg_travel_time FROM VesselTravel WHERE route = 7 AND departure_date >= '2021-01-01' AND departure_date < '2021-07-01' GROUP BY route ORDER BY avg_travel_time ASC;",
+          "pred_sql": "SELECT AVG(travel_time) as avg_travel_time, RANK() OVER (ORDER BY AVG(travel_time) DESC) as rank FROM VesselTravel WHERE departure_date BETWEEN '2021-01-01' AND '2021-06-30' AND arrival_port IN ('Valparaiso', 'Singapore') GROUP BY route;",
+          "raw": "SELECT AVG(travel_time) as avg_travel_time, RANK() OVER (ORDER BY AVG(travel_time) DESC) as rank FROM VesselTravel WHERE departure_date BETWEEN '2021-01-01' AND '2021-06-30' AND arrival_port IN ('Valparaiso', 'Singapore') GROUP BY route;",
+          "pred_exec_error": "OperationalError: no such column: arrival_port"
+        },
+        {
+          "id": 151,
+          "cause": "pred_exec_error",
+          "sql_complexity": "aggregation",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the total number of customer complaints regarding mobile and broadband services by region?",
+          "schema": "CREATE TABLE complaints (complaint_id INT, complaint_type VARCHAR(255), region VARCHAR(255)); INSERT INTO complaints (complaint_id, complaint_type, region) VALUES (1, 'Mobile', 'North'), (2, 'Broadband', 'South'), (3, 'Mobile', 'East'), (4, 'Broadband', 'West'), (5, 'Mobile', 'North'), (6, 'Broadband', 'South'), (7, 'Mobile', 'East'), (8, 'Broadband', 'West');",
+          "gold_sql": "SELECT region, COUNT(*) AS total_complaints FROM complaints WHERE complaint_type IN ('Mobile', 'Broadband') GROUP BY region;",
+          "pred_sql": "SELECT region, SUM(complaints) FROM complaints WHERE complaints.complaint_type IN ('Mobile', 'Broadband') GROUP BY region;",
+          "raw": "SELECT region, SUM(complaints) FROM complaints WHERE complaints.complaint_type IN ('Mobile', 'Broadband') GROUP BY region;",
+          "pred_exec_error": "OperationalError: no such column: complaints"
+        }
+      ],
+      "execution_mismatch": [
+        {
+          "id": 1,
+          "cause": "execution_mismatch",
+          "sql_complexity": "basic SQL",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the average explainability score of creative AI applications in 'Europe' and 'North America' in the 'creative_ai' table?",
+          "schema": "CREATE TABLE creative_ai (application_id INT, name TEXT, region TEXT, explainability_score FLOAT); INSERT INTO creative_ai (application_id, name, region, explainability_score) VALUES (1, 'ApplicationX', 'Europe', 0.87), (2, 'ApplicationY', 'North America', 0.91), (3, 'ApplicationZ', 'Europe', 0.84), (4, 'ApplicationAA', 'North America', 0.93), (5, 'ApplicationAB', 'Europe', 0.89);",
+          "gold_sql": "SELECT AVG(explainability_score) FROM creative_ai WHERE region IN ('Europe', 'North America');",
+          "pred_sql": "SELECT region, AVG(explainability_score) FROM creative_ai WHERE region IN ('Europe', 'North America') GROUP BY region;",
+          "raw": "SELECT region, AVG(explainability_score) FROM creative_ai WHERE region IN ('Europe', 'North America') GROUP BY region;",
+          "pred_exec_error": null
+        },
+        {
+          "id": 3,
+          "cause": "execution_mismatch",
+          "sql_complexity": "aggregation",
+          "sql_task_type": "analytics and reporting",
+          "question": "How many accidents have been recorded for SpaceX and Blue Origin rocket launches?",
+          "schema": "CREATE TABLE Accidents (id INT, launch_provider VARCHAR(255), year INT, description TEXT); INSERT INTO Accidents (id, launch_provider, year, description) VALUES (1, 'SpaceX', 2015, 'Falcon 9 explosion'), (2, 'Blue Origin', 2011, 'Propulsion system failure'), (3, 'SpaceX', 2016, 'Falcon 9 explosion');",
+          "gold_sql": "SELECT launch_provider, COUNT(*) FROM Accidents GROUP BY launch_provider;",
+          "pred_sql": "SELECT COUNT(*) FROM Accidents WHERE launch_provider IN ('SpaceX', 'Blue Origin');",
+          "raw": "SELECT COUNT(*) FROM Accidents WHERE launch_provider IN ('SpaceX', 'Blue Origin');",
+          "pred_exec_error": null
+        },
+        {
+          "id": 4,
+          "cause": "execution_mismatch",
+          "sql_complexity": "basic SQL",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the maximum quantity of seafood sold in a single transaction?",
+          "schema": "CREATE TABLE sales (id INT, location VARCHAR(20), quantity INT, price DECIMAL(5,2)); INSERT INTO sales (id, location, quantity, price) VALUES (1, 'Northeast', 50, 12.99), (2, 'Midwest', 75, 19.99), (3, 'West', 120, 14.49);",
+          "gold_sql": "SELECT MAX(quantity) FROM sales;",
+          "pred_sql": "SELECT MAX(quantity) FROM sales WHERE location LIKE '%seafood%';",
+          "raw": "SELECT MAX(quantity) FROM sales WHERE location LIKE '%seafood%';",
+          "pred_exec_error": null
+        },
+        {
+          "id": 10,
+          "cause": "execution_mismatch",
+          "sql_complexity": "basic SQL",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the average number of publications per researcher for researchers working at the 'National Geographic' organization?",
+          "schema": "CREATE TABLE researchers (id INT, name VARCHAR(255), organization VARCHAR(255), publications INT); INSERT INTO researchers (id, name, organization, publications) VALUES (1, 'Alice Johnson', 'NOAA', 25); INSERT INTO researchers (id, name, organization, publications) VALUES (2, 'Bob Smith', 'University of Miami', 30); INSERT INTO researchers (id, name, organization, publications) VALUES (3, 'Charlie Brown', 'National Geographic', 50);",
+          "gold_sql": "SELECT organization, AVG(publications) as avg_publications FROM researchers WHERE organization = 'National Geographic';",
+          "pred_sql": "SELECT AVG(publications) FROM researchers WHERE organization = 'National Geographic';",
+          "raw": "SELECT AVG(publications) FROM researchers WHERE organization = 'National Geographic';",
+          "pred_exec_error": null
+        },
+        {
+          "id": 18,
+          "cause": "execution_mismatch",
+          "sql_complexity": "window functions",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the maximum daily investment for each client?",
+          "schema": "CREATE TABLE daily_investments (client_id INT, date DATE, investment FLOAT); INSERT INTO daily_investments (client_id, date, investment) VALUES (1, '2022-01-01', 1000.00), (1, '2022-01-02', 2000.00), (2, '2022-01-01', 3000.00), (2, '2022-01-02', 4000.00);",
+          "gold_sql": "SELECT client_id, MAX(investment) OVER (PARTITION BY client_id ORDER BY client_id) as max_daily_investment FROM daily_investments;",
+          "pred_sql": "SELECT client_id, MAX(investment) FROM daily_investments GROUP BY client_id;",
+          "raw": "SELECT client_id, MAX(investment) FROM daily_investments GROUP BY client_id;",
+          "pred_exec_error": null
+        }
+      ],
+      "format_only_mismatch": [
+        {
+          "id": 7,
+          "cause": "format_only_mismatch",
+          "sql_complexity": "aggregation",
+          "sql_task_type": "analytics and reporting",
+          "question": "Identify the top 2 plants with the highest CO2 emissions per ton produced.",
+          "schema": "CREATE TABLE co2_emissions (id INT PRIMARY KEY, plant_name VARCHAR(255), chemical_name VARCHAR(255), co2_emission_per_ton_produced DECIMAL(5,2)); INSERT INTO co2_emissions (id, plant_name, chemical_name, co2_emission_per_ton_produced) VALUES (1, 'Plant A', 'Nitric Acid', 2.3); INSERT INTO co2_emissions (id, plant_name, chemical_name, co2_emission_per_ton_produced) VALUES (2, 'Plant B', 'Acetic Acid', 1.8);",
+          "gold_sql": "SELECT plant_name, SUM(co2_emission_per_ton_produced) AS total_co2_emission FROM co2_emissions GROUP BY plant_name ORDER BY total_co2_emission DESC LIMIT 2;",
+          "pred_sql": "SELECT plant_name, co2_emission_per_ton_produced FROM (SELECT plant_name, co2_emission_per_ton_produced, ROW_NUMBER() OVER (ORDER BY co2_emission_per_ton_produced DESC) as rank FROM co2_emissions) as ranked_emissions WHERE rank <= 2;",
+          "raw": "SELECT plant_name, co2_emission_per_ton_produced FROM (SELECT plant_name, co2_emission_per_ton_produced, ROW_NUMBER() OVER (ORDER BY co2_emission_per_ton_produced DESC) as rank FROM co2_emissions) as ranked_emissions WHERE rank <= 2;",
+          "pred_exec_error": null
+        },
+        {
+          "id": 11,
+          "cause": "format_only_mismatch",
+          "sql_complexity": "basic SQL",
+          "sql_task_type": "analytics and reporting",
+          "question": "How many decentralized applications have been downloaded from the 'Asia-Pacific' region?",
+          "schema": "CREATE TABLE dapp_ranking (dapp_id INT, dapp_name VARCHAR(50), dapp_category VARCHAR(30), dapp_rating DECIMAL(3,2), dapp_downloads INT, dapp_region VARCHAR(30)); INSERT INTO dapp_ranking (dapp_id, dapp_name, dapp_category, dapp_rating, dapp_downloads, dapp_region) VALUES (1, 'AsiaPacificDapp', 'Social', 4.3, 2000000, 'Asia-Pacific');",
+          "gold_sql": "SELECT SUM(dapp_downloads) FROM dapp_ranking WHERE dapp_region = 'Asia-Pacific';",
+          "pred_sql": "SELECT dapp_downloads FROM dapp_ranking WHERE dapp_region = 'Asia-Pacific';",
+          "raw": "SELECT dapp_downloads FROM dapp_ranking WHERE dapp_region = 'Asia-Pacific';",
+          "pred_exec_error": null
+        },
+        {
+          "id": 12,
+          "cause": "format_only_mismatch",
+          "sql_complexity": "basic SQL",
+          "sql_task_type": "analytics and reporting",
+          "question": "Identify forests in Canada or the United States with an area larger than 1 million hectares?",
+          "schema": "CREATE TABLE forests (id INT, name VARCHAR(255), hectares FLOAT, country VARCHAR(255)); INSERT INTO forests (id, name, hectares, country) VALUES (1, 'Amazon Rainforest', 5500000.0, 'Brazil'), (2, 'Daintree Rainforest', 120000.0, 'Australia'), (3, 'Yellowstone', 894000.0, 'USA'), (4, 'Banff National Park', 664000.0, 'Canada');",
+          "gold_sql": "SELECT forests.name FROM forests WHERE (forests.country = 'Canada' OR forests.country = 'USA') AND forests.hectares > 1000000;",
+          "pred_sql": "SELECT name FROM forests WHERE country IN ('Canada', 'USA') AND hectares > 1000000.0;",
+          "raw": "SELECT name FROM forests WHERE country IN ('Canada', 'USA') AND hectares > 1000000.0;",
+          "pred_exec_error": null
+        },
+        {
+          "id": 15,
+          "cause": "format_only_mismatch",
+          "sql_complexity": "basic SQL",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the average cybersecurity contract value?",
+          "schema": "CREATE TABLE contracts (id INT, category VARCHAR(255), value DECIMAL(10,2));INSERT INTO contracts (id, category, value) VALUES (1, 'Aircraft', 5000000.00), (2, 'Missiles', 2000000.00), (3, 'Shipbuilding', 8000000.00), (4, 'Cybersecurity', 3000000.00), (5, 'Aircraft', 6000000.00), (6, 'Shipbuilding', 9000000.00);",
+          "gold_sql": "SELECT AVG(value) as avg_value FROM contracts WHERE category = 'Cybersecurity';",
+          "pred_sql": "SELECT AVG(value) FROM contracts WHERE category = 'Cybersecurity';",
+          "raw": "SELECT AVG(value) FROM contracts WHERE category = 'Cybersecurity';",
+          "pred_exec_error": null
+        },
+        {
+          "id": 22,
+          "cause": "format_only_mismatch",
+          "sql_complexity": "aggregation",
+          "sql_task_type": "analytics and reporting",
+          "question": "What is the sum of investments in healthcare for each region?",
+          "schema": "CREATE TABLE investments (id INT, sector VARCHAR(20), amount DECIMAL(10,2), region VARCHAR(30)); INSERT INTO investments (id, sector, amount, region) VALUES (1, 'Education', 5000.00, 'North America'), (2, 'Healthcare', 7000.00, 'Europe'), (3, 'Education', 6000.00, 'Asia'), (4, 'Healthcare', 8000.00, 'North America'), (5, 'Healthcare', 9000.00, 'Europe');",
+          "gold_sql": "SELECT i.region, SUM(i.amount) FROM investments i WHERE i.sector = 'Healthcare' GROUP BY i.region;",
+          "pred_sql": "SELECT region, SUM(amount) FROM investments WHERE sector = 'Healthcare' GROUP BY region;",
+          "raw": "SELECT region, SUM(amount) FROM investments WHERE sector = 'Healthcare' GROUP BY region;",
+          "pred_exec_error": null
+        }
+      ]
+    }
+  }
+}

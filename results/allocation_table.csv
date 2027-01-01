@@ -1,13 +1,13 @@
 sql_complexity,sql_task_type,rows_in_clean_pool,complexity_target,proportional_quota,rows_sampled,share_in_sample
-basic SQL,analytics and reporting,31815,2500,1951.888,1952,0.1952
-basic SQL,data definition,288,2500,17.669,18,0.0018
-basic SQL,data manipulation,7620,2500,467.496,467,0.0467
-basic SQL,data retrieval,1026,2500,62.946,63,0.0063
-aggregation,analytics and reporting,16598,2200,2188.791,2189,0.2189
+basic SQL,analytics and reporting,31814,2500,1951.875,1952,0.1952
+basic SQL,data definition,288,2500,17.67,18,0.0018
+basic SQL,data manipulation,7620,2500,467.508,467,0.0467
+basic SQL,data retrieval,1026,2500,62.948,63,0.0063
+aggregation,analytics and reporting,16597,2200,2188.79,2189,0.2189
 aggregation,data definition,73,2200,9.627,10,0.001
-aggregation,data manipulation,12,2200,1.582,1,0.0001
-single join,analytics and reporting,9994,1800,1790.683,1790,0.179
-single join,data definition,32,1800,5.734,6,0.0006
+aggregation,data manipulation,12,2200,1.583,1,0.0001
+single join,analytics and reporting,9992,1800,1790.681,1790,0.179
+single join,data definition,32,1800,5.735,6,0.0006
 single join,data manipulation,15,1800,2.688,3,0.0003
 single join,data retrieval,5,1800,0.896,1,0.0001
 subqueries,analytics and reporting,3613,1400,1255.136,1255,0.1255

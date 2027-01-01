@@ -1,0 +1,98 @@
+{
+  "git_commit": "e20d0e03c9914a8c54f03ecde9ff76e7a9fc85f1",
+  "masking_mode": "explicit: <|user|>\\n -> <|assistant|>\\n",
+  "masking_report": [
+    {
+      "index": 0,
+      "id": 5097,
+      "n_input_tokens": 257,
+      "n_kept_tokens": 45,
+      "has_sql": true,
+      "instruction_leaked": false,
+      "question_leaked": false,
+      "eos_id": 100257,
+      "eos_unmasked": true,
+      "no_duplicate_eos": true,
+      "kept_text_tail": " name, SUM(volume) as total_volume FROM timber_sales JOIN salesperson ON timber_sales.salesperson_id = salesperson.salesperson_id GROUP BY salesperson_id, name ORDER BY total_volume DESC;<|endoftext|>"
+    },
+    {
+      "index": 1,
+      "id": 5098,
+      "n_input_tokens": 113,
+      "n_kept_tokens": 24,
+      "has_sql": true,
+      "instruction_leaked": false,
+      "question_leaked": false,
+      "eos_id": 100257,
+      "eos_unmasked": true,
+      "no_duplicate_eos": true,
+      "kept_text_tail": "SELECT equipment_type, SUM(maintenance_frequency) AS total_maintenance_frequency FROM equipment_maintenance GROUP BY equipment_type;<|endoftext|>"
+    },
+    {
+      "index": 2,
+      "id": 5099,
+      "n_input_tokens": 100,
+      "n_kept_tokens": 14,
+      "has_sql": true,
+      "instruction_leaked": false,
+      "question_leaked": false,
+      "eos_id": 100257,
+      "eos_unmasked": true,
+      "no_duplicate_eos": true,
+      "kept_text_tail": "SELECT COUNT(*) FROM marine_species WHERE location = 'Southern Ocean';<|endoftext|>"
+    }
+  ],
+  "smoke_losses": [
+    0.8362351655960083,
+    0.5844441652297974,
+    0.5092322826385498,
+    0.8045414686203003,
+    0.5158935785293579,
+    0.5046082735061646,
+    0.5069084167480469,
+    0.32135671377182007,
+    0.4076385796070099,
+    0.4276646375656128,
+    0.49620354175567627,
+    0.5392626523971558,
+    0.5781957507133484,
+    0.31723469495773315,
+    0.43277478218078613
+  ],
+  "smoke_train_metrics": {
+    "train_runtime": 25.1226,
+    "train_samples_per_second": 9.553,
+    "train_steps_per_second": 0.597,
+    "total_flos": 313660711489536.0,
+    "train_loss": 0.5188129802544912,
+    "epoch": 1.16
+  },
+  "gpu": "Tesla T4",
+  "q5_k_m_export": {
+    "ok": true,
+    "route": "stock model.save_pretrained_gguf(str(dir), tokenizer, quantization_method=\"q5_k_m\")",
+    "seconds": 288.1,
+    "output_dirs": [
+      "/content/smoke_gguf",
+      "/content/smoke_gguf_gguf"
+    ],
+    "files": [
+      {
+        "path": "/content/smoke_gguf_gguf/OLMo-2-0425-1B-Instruct.Q5_K_M.gguf",
+        "size_bytes": 1074454112
+      }
+    ],
+    "main_file": "OLMo-2-0425-1B-Instruct.Q5_K_M.gguf",
+    "main_size_bytes": 1074454112,
+    "metadata_checks": {
+      "architecture": "olmo2",
+      "file_type": 17,
+      "file_type_name": "Q5_K_M",
+      "chat_template_embedded": true,
+      "chat_template_chars": 508,
+      "chat_template_has_olmo2_markers": true,
+      "chat_template_head": "{{ bos_token }}{% for message in messages %}{% if message['role'] == 'system' %}{{ '<|system|>\n' + message['content'] + '\n' }}{% elif message['role'] == 'user' %}{{ '<|user|>\n' + m",
+      "chat_template_matches_tokenizer": true
+    }
+  }
+}

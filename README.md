@@ -19,8 +19,8 @@ run).
 | Model | How it was evaluated | Valid SQL | Normalized exact match | Execution match (evaluated rows) | Execution match (all rows) |
 | --- | --- | --- | --- | --- | --- |
 | Base `unsloth/OLMo-2-0425-1B-Instruct` | HF Transformers, greedy, 5,851 test rows | 97.898% (5,728/5,851) | 18.305% (1,071/5,851) | 40.818% (1,427/3,496) | 24.389% |
-| Fine-tuned (16-bit LoRA adapter, selected by clean validation loss) | HF Transformers, greedy, 5,851 test rows | 98.086% (5,739/5,851) | 25.278% (1,479/5,851) | 59.382% (2,076/3,496) | 35.481% |
-| Fine-tuned Q5_K_M GGUF | `llama-server` (pinned `b13721`), greedy, 5,851 test rows | pending Phase 3 | pending Phase 3 | pending Phase 3 | pending Phase 3 |
+| Fine-tuned (16-bit LoRA adapter, selected by clean validation loss) | HF Transformers, greedy, 5,851 test rows | 99.453% (5,819/5,851) | 28.508% (1,668/5,851) | 67.849% (2,372/3,496) | 40.540% |
+| Fine-tuned Q5_K_M GGUF | `llama-server` (pinned `b13721`), greedy, 5,851 test rows | 99.470% (5,820/5,851) | 28.217% (1,651/5,851) | 67.506% (2,360/3,496) | 40.335% |
 
 All rows are the full unchanged 5,851-row `test` split at dataset revision
 `740ab236e64503fba51be1101df7a1be83bf455d`. The base/fine-tuned/GGUF models
@@ -28,15 +28,29 @@ generate with the same prompt template and generation cap used for training;
 metric definitions live in `scripts/evaluate.py`.
 
 Sanity check recorded in `results/gold_as_pred.json`: with the gold SQL scored
-as predictions on the unchanged test split, 5,829/5,851 (99.624%) parse and
-normalize as SQLite, and execution match is 3,495/3,495 of the 3,495 evaluated
-rows (59.733% of all rows). The remaining 2,356 rows are excluded from execution
+as predictions on the unchanged test split, 5,830/5,851 (99.641%) parse and
+normalize as SQLite, and execution match is 3,496/3,496 of the 3,496 evaluated
+rows (59.750% of all rows). The remaining 2,355 rows are excluded from execution
 match because the context has no `INSERT` sample data (1,422), the context fails
-to build in SQLite (138), or the gold SQL fails to execute (796).
+to build in SQLite (138), or the gold SQL fails to execute (795).
 
 A parity check between the GGUF served by `llama-server` and the fine-tuned
 adapter is run on the first 50 validation prompts (greedy) and saved in
-`results/parity.json`.
+`results/parity.json`: 42/50 outputs are identical raw and after normalization;
+the remaining 8 differ despite matching prompt tokenization, reflecting
+quantized-model generation differences (e.g. different SQL phrasing or
+formatting).
+
+Error analysis in `results/error_candidates.json` classifies all 5,851 rows:
+for the fine-tuned model, 32 predictions are invalid SQL, 135 raise SQLite
+execution errors, 980 execute with different results, 1,085 match execution
+with format-only differences, and 1,287 match execution with normalized exact
+SQL (the remaining 2,332 rows have no `INSERT` data or excluded gold/context
+failures). The Q5_K_M GGUF shows a similar breakdown: 31 invalid SQL, 121
+execution errors, 1,001 execution mismatches, 1,081 format-only differences, and
+1,279 normalized exact matches; the base model has 123 invalid SQL, 560
+execution errors, 1,456 execution mismatches, 632 format-only differences, and
+795 normalized exact matches.
 
 ## Deployment configuration
 
@@ -45,7 +59,7 @@ adapter is run on the first 50 validation prompts (greedy) and saved in
 | GGUF repo / file | `m-saied-58/olmo2-text2sql` / `olmo2-text2sql-Q5_K_M.gguf` |
 | GGUF quantization | Q5_K_M |
 | Model file size | 1,074,454,112 bytes (1.001 GiB), recorded in `results/gguf_export.json` |
-| GGUF SHA-256 | `277dfff7ff01525972ef5b73e7b09136380cd4d287de8ae27c074d5b1a62b399` |
+| GGUF SHA-256 | `37ae1646fcec12fa94b3f3ac6999f1dfbb0ec0fdad768f173617f9900aa260bb` |
 | Serving repo contents | exactly one GGUF (`olmo2-text2sql-Q5_K_M.gguf`), no `preset.ini` |
 | llama.cpp release | `b13721` (`9835ebd03ce75497e8c6ab04397d1ef4a5c47ebe`) |
 | llama-server flags | `-hf m-saied-58/olmo2-text2sql:Q5_K_M -c 4096 --parallel 1 --cache-ram 0` |
@@ -140,13 +154,16 @@ the fixed instruction, schema and question; the assistant turn is the SQL only.
   `<|endoftext|><|user|>\n{prompt}\n<|assistant|>\n{sql}<|endoftext|>` and the
   generation prefix ends with `<|assistant|>\n`; tokenization is checked to have
   a single leading `<|endoftext|>` (no double bos).
-- Tokenizer: training, export and evaluation all use the canonical fast
-  tokenizer built from the base repo's `tokenizer.json`
-  (`AutoTokenizer(..., use_fast=True)`), which matches llama.cpp/GGUF
-  pre-tokenization (e.g. `>\n` is token 397). The slow `GPT2Tokenizer` named in
-  `tokenizer_config.json` ignores `tokenizer.json`'s OLMo pre-tokenization regex
-  and splits the chat markers differently; the notebook verifies the fast
-  tokenizer's marker IDs and uses it consistently instead.
+- Tokenizer: training, export and evaluation all use the fast tokenizer built
+  from the base repo's `tokenizer.json` (`AutoTokenizer.from_pretrained`, which
+  defaults to `use_fast=True`), matching the pre-tokenization used by the
+  pretrained model and by llama.cpp/GGUF (e.g. `>\n` is token 397). In
+  Transformers 5.5 the legacy `GPT2Tokenizer` class named in
+  `tokenizer_config.json` is fast-backed, but its constructor overwrites
+  `tokenizer.json`'s OLMo pre-tokenization regex with GPT-2's default
+  `ByteLevel(use_regex=True)` pre-tokenizer, changing chat-marker token ids
+  while preserving decoded text. The notebook verifies the `tokenizer.json`
+  fast tokenizer's marker ids and uses it consistently instead.
 - Adapter: LoRA `r=16`, `lora_alpha=16`, explicit `target_modules =
   [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]`,
   `lora_dropout=0`, `bias="none"`, `use_gradient_checkpointing="unsloth"`,
@@ -170,8 +187,8 @@ the fixed instruction, schema and question; the assistant turn is the SQL only.
   and uploaded as `adapter/best`. Run details actually used are in
   `results/training_summary.json`, `results/training_history.json` and
   `results/colab_env.json`. In the recorded run, validation loss fell from
-  0.2585 (step 125) to 0.20005 (step 1,250), the lowest of the 10 evaluations
-  (0.20021 at step 1,125); training completed all 2 epochs (1,250 steps) and no
+  0.2585 (step 125) to 0.20001 (step 1,250), the lowest of the 10 evaluations
+  (0.20023 at step 1,125); training completed all 2 epochs (1,250 steps) and no
   third epoch was run because validation loss had plateaued.
 
 ## Limitations
@@ -186,7 +203,7 @@ the fixed instruction, schema and question; the assistant turn is the SQL only.
 - The demo does not execute SQL; `parses` only reports whether the output is a
   single statement that parses as SQLite.
 - Execution match only covers rows whose sample `sql_context` contains `INSERT`
-  data and whose gold SQL executes in SQLite (3,495 of 5,851 rows, 59.733%).
+  data and whose gold SQL executes in SQLite (3,496 of 5,851 rows, 59.750%).
   For DML statements (which return no rows), the comparison includes the final
   SQLite table state as well as the result set.
 - Per-category breakdowns (complexity / task type) have small test counts;

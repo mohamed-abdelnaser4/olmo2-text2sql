@@ -1,45 +1,45 @@
 {
   "model": "gold_as_pred",
   "note": "Scoring sanity check only: gold SQL scored as predictions (not a model).",
-  "scored_at": "2026-12-30T13:53:32.131900+00:00",
-  "elapsed_seconds": 12.12,
+  "scored_at": "2027-01-01T11:38:10.530886+00:00",
+  "elapsed_seconds": 22.02,
   "test_rows_file": "test split from prepare_data.py (full 5,851 rows)",
   "metrics": {
     "rows": 5851,
     "dialect": "sqlite",
     "valid_sql": {
-      "count": 5829,
+      "count": 5830,
       "of": 5851,
-      "pct": 99.624,
+      "pct": 99.641,
       "ci95_pct": [
-        99.43,
-        99.75
+        99.45,
+        99.77
       ]
     },
     "normalized_exact_match": {
-      "count": 5829,
+      "count": 5830,
       "of": 5851,
-      "pct": 99.624,
+      "pct": 99.641,
       "ci95_pct": [
-        99.43,
-        99.75
+        99.45,
+        99.77
       ]
     },
     "execution_match": {
       "rows_total": 5851,
       "rows_with_insert": 4429,
-      "rows_evaluated": 3495,
-      "rows_matched": 3495,
+      "rows_evaluated": 3496,
+      "rows_matched": 3496,
       "pct_of_evaluated": 100.0,
       "ci95_pct_of_evaluated": [
         99.89,
         100.0
       ],
-      "pct_of_all_rows": 59.733,
-      "excluded_total": 2356,
+      "pct_of_all_rows": 59.75,
+      "excluded_total": 2355,
       "excluded_not_insert": 1422,
       "excluded_context_build_failed": 138,
-      "excluded_gold_exec_failed": 796,
+      "excluded_gold_exec_failed": 795,
       "pred_invalid_among_evaluated": 0,
       "pred_exec_error_among_evaluated": 0,
       "truncated_result_sets": 0
@@ -109,26 +109,26 @@
         "basic SQL": {
           "rows": 2869,
           "valid_sql": {
-            "count": 2859,
+            "count": 2860,
             "of": 2869,
-            "pct": 99.651,
+            "pct": 99.686,
             "ci95_pct": [
-              99.36,
-              99.81
+              99.4,
+              99.83
             ]
           },
           "normalized_exact_match": {
-            "count": 2859,
+            "count": 2860,
             "of": 2869,
-            "pct": 99.651,
+            "pct": 99.686,
             "ci95_pct": [
-              99.36,
-              99.81
+              99.4,
+              99.83
             ]
           },
           "execution_match": {
-            "evaluated": 1869,
-            "matched": 1869,
+            "evaluated": 1870,
+            "matched": 1870,
             "pct_of_evaluated": 100.0,
             "ci95_pct_of_evaluated": [
               99.79,
@@ -291,21 +291,21 @@
         "analytics and reporting": {
           "rows": 5148,
           "valid_sql": {
-            "count": 5137,
+            "count": 5138,
             "of": 5148,
-            "pct": 99.786,
+            "pct": 99.806,
             "ci95_pct": [
-              99.62,
-              99.88
+              99.64,
+              99.89
             ]
           },
           "normalized_exact_match": {
-            "count": 5137,
+            "count": 5138,
             "of": 5148,
-            "pct": 99.786,
+            "pct": 99.806,
             "ci95_pct": [
-              99.62,
-              99.88
+              99.64,
+              99.89
             ]
           },
           "execution_match": {
@@ -369,8 +369,8 @@
             ]
           },
           "execution_match": {
-            "evaluated": 239,
-            "matched": 239,
+            "evaluated": 240,
+            "matched": 240,
             "pct_of_evaluated": 100.0,
             "ci95_pct_of_evaluated": [
               98.42,

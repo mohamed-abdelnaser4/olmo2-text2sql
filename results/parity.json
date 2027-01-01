@@ -1,0 +1,48 @@
+{
+  "n": 50,
+  "identical_raw": 42,
+  "identical_after_normalization": 42,
+  "mismatch_examples": [
+    {
+      "id": 1521,
+      "unsloth_sql": "SELECT country, biosensor_type, COUNT(*) as count FROM biosensors GROUP BY country, biosensor_type;",
+      "gguf_sql": "SELECT country, biosensor_type, COUNT(*) FROM biosensors GROUP BY country, biosensor_type;"
+    },
+    {
+      "id": 1985,
+      "unsloth_sql": "SELECT (SUM(CASE WHEN Policy_Type = 'Health' THEN Claim_Count ELSE 0 END) / SUM(CASE WHEN Policy_Type = 'Dental' THEN Claim_Count ELSE 0 END)) * 100 AS Health_Payout_Percentage, (SUM(CASE WHEN Policy_Type = 'Dental' THEN Claim_Count ELSE 0 END) / SUM(CASE WHEN Policy_Type = 'Dental' THEN Claim_Count ELSE 0 END)) * 100 AS Dental_Payout_Percentage;",
+      "gguf_sql": "SELECT (SUM(CASE WHEN Policy_Type = 'Health' THEN Claim_Count ELSE 0 END) * 100.0 / SUM(CASE WHEN Policy_Type = 'Dental' THEN Claim_Count ELSE 0 END)) AS Health_Payout_percentage, (SUM(CASE WHEN Policy_Type = 'Dental' THEN Claim_Count ELSE 0 END) * 100.0 / SUM(CASE WHEN Policy_Type = 'Health' THEN Claim_Count ELSE 0 END)) AS Dental_Payout_percentage;"
+    },
+    {
+      "id": 2063,
+      "unsloth_sql": "SELECT * FROM safety_incidents WHERE country = 'Colombia' AND impact_level > (SELECT incident_order FROM safety_incidents WHERE country = 'Colombia' AND impact_level = (SELECT incident_order FROM safety_incidents WHERE country = 'Colombia' AND impact_level = 5));",
+      "gguf_sql": "SELECT * FROM safety_incidents WHERE country = 'Colombia' AND impact_level > (SELECT impact_level FROM safety_incidents WHERE incident_order = 1);"
+    },
+    {
+      "id": 4017,
+      "unsloth_sql": "SELECT c.name, COUNT(DISTINCT ds.species) as species_count FROM countries c JOIN deep_sea_species ds ON c.id = ds.country_id GROUP BY c.name ORDER BY species_count DESC LIMIT 1;",
+      "gguf_sql": "SELECT c.name, COUNT(DISTINCT ds.species) as species_count FROM countries c JOIN deep_sea_species ds ON c.id = ds.country_id GROUP BY c.name ORDER BY species_count DESC;"
+    },
+    {
+      "id": 5327,
+      "unsloth_sql": "SELECT AVG(patients.age) FROM patients INNER JOIN recovery_program ON patients.patient_id = recovery_program.patient_id WHERE patients.condition = 'Depression' AND patients.country = 'Canada' AND recovery_program.completion_date IS NOT NULL;",
+      "gguf_sql": "SELECT AVG(patients.age) FROM patients INNER JOIN recovery_program ON patients.patient_id = recovery_program.patient_id WHERE patients.condition = 'Depression' AND patients.country = 'Canada';"
+    },
+    {
+      "id": 6368,
+      "unsloth_sql": "SELECT name FROM suppliers WHERE has_recycling_program = TRUE;",
+      "gguf_sql": "SELECT * FROM suppliers WHERE has_recycling_program = TRUE;"
+    },
+    {
+      "id": 9389,
+      "unsloth_sql": "SELECT DISTINCT hobby FROM visitors WHERE age BETWEEN 25 AND 40 AND country IN ('France', 'Germany', 'Spain', 'Italy', 'Portugal', 'Sweden', 'Denmark', 'Netherlands', 'Poland', 'Belgium', 'Finland', 'Ireland', 'Switzerland');",
+      "gguf_sql": "SELECT DISTINCT hobby FROM visitors WHERE age BETWEEN 25 AND 40 AND country IN ('France', 'Germany', 'Spain', 'Italy', 'Portugal', 'Sweden', 'Poland', 'Russia');"
+    },
+    {
+      "id": 11116,
+      "unsloth_sql": "SELECT country, SUM(professional_development_course) FROM teachers GROUP BY country;",
+      "gguf_sql": "SELECT country, COUNT(*) FROM teachers GROUP BY country;"
+    }
+  ],
+  "recorded_at": "2027-01-01T11:35:32.925704+00:00"
+}

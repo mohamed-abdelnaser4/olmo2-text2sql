@@ -1,0 +1,23 @@
+{
+  "git_commit": "e20d0e03c9914a8c54f03ecde9ff76e7a9fc85f1",
+  "python": "3.13.18",
+  "cuda_available": true,
+  "gpu": "Tesla T4",
+  "gpu_vram_gb": 14.56,
+  "nvidia_smi": "Fri Jan  1 09:43:07 2027       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 580.82.07              Driver Version: 580.82.07      CUDA Version: 13.0     |\n+-----------------------------------------+------------------------+----------------------+\n| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |\n| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |\n|                                         |                        |               MIG M. |\n|=========================================+========================+======================|\n|   0  Tesla T4                       Off |   00000000:00:04.0 Off |                    0 |\n| N/A   45C    P8             14W /   70W |       3MiB /  15360MiB |      0%      Default |\n|                                         |                        |                  N/A |\n+-----------------------------------------+------------------------+----------------------+\n\n+-----------------------------------------------------------------------------------------+\n| Processes:                                                                              |\n|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |\n|        ID   ID                                                               Usage      |\n|=========================================================================================|\n|  No running processes found                                                             |\n+-----------------------------------------------------------------------------------------+\n",
+  "packages": {
+    "torch": "2.14.1+cu130",
+    "transformers": "5.5.0",
+    "tokenizers": "0.22.2",
+    "datasets": "4.3.0",
+    "peft": "0.22.0",
+    "trl": "1.21.0",
+    "accelerate": "1.16.0",
+    "bitsandbytes": "0.51.0",
+    "unsloth": "2026.12.19",
+    "unsloth_zoo": "2026.12.16",
+    "huggingface_hub": "1.33.0",
+    "gguf": "0.19.0"
+  },
+  "install_log_tail": "dy satisfied: httpx<1,>=0.23.0 in /usr/local/lib/python3.13/dist-packages (from huggingface_hub<2.0,>=1.5.0) (0.29.0)\nRequirement already satisfied: packaging>=20.9 in /usr/local/lib/python3.13/dist-packages (from huggingface_hub<2.0,>=1.5.0) (26.4)\nRequirement already satisfied: pyyaml>=5.1 in /usr/local/lib/python3.13/dist-packages (from huggingface_hub<2.0,>=1.5.0) (6.0.5)\nRequirement already satisfied: tqdm>=4.42.1 in /usr/local/lib/python3.13/dist-packages (from huggingface_hub<2.0,>=1.5.0) (4.67.3)\nRequirement already satisfied: typing-extensions>=4.1.0 in /usr/local/lib/python3.13/dist-packages (from huggingface_hub<2.0,>=1.5.0) (4.16.0)\nRequirement already satisfied: anyio in /usr/local/lib/python3.13/dist-packages (from httpx<1,>=0.23.0->huggingface_hub<2.0,>=1.5.0) (4.16.0)\nRequirement already satisfied: certifi in /usr/local/lib/python3.13/dist-packages (from httpx<1,>=0.23.0->huggingface_hub<2.0,>=1.5.0) (2026.11.20)\nRequirement already satisfied: httpcore==1.* in /usr/local/lib/python3.13/dist-packages (from httpx<1,>=0.23.0->huggingface_hub<2.0,>=1.5.0) (1.0.9)\nRequirement already satisfied: idna in /usr/local/lib/python3.13/dist-packages (from httpx<1,>=0.23.0->huggingface_hub<2.0,>=1.5.0) (3.22)\nRequirement already satisfied: h11>=0.16 in /usr/local/lib/python3.13/dist-packages (from httpcore==1.*->httpx<1,>=0.23.0->huggingface_hub<2.0,>=1.5.0) (0.16.0)\nRequirement already satisfied: torchcodec>=0.12.0 in /usr/local/lib/python3.13/dist-packages (0.17.0+cu130)\n"
+}

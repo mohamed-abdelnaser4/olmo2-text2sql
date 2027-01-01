@@ -1,0 +1,412 @@
+{
+  "model": "base",
+  "backend": "hf greedy (do_sample=False), batch_size=4",
+  "scored_at": "2027-01-01T10:52:16.184099+00:00",
+  "metrics": {
+    "rows": 5851,
+    "dialect": "sqlite",
+    "valid_sql": {
+      "count": 5728,
+      "of": 5851,
+      "pct": 97.898,
+      "ci95_pct": [
+        97.5,
+        98.24
+      ]
+    },
+    "normalized_exact_match": {
+      "count": 1071,
+      "of": 5851,
+      "pct": 18.305,
+      "ci95_pct": [
+        17.33,
+        19.32
+      ]
+    },
+    "execution_match": {
+      "rows_total": 5851,
+      "rows_with_insert": 4429,
+      "rows_evaluated": 3496,
+      "rows_matched": 1427,
+      "pct_of_evaluated": 40.818,
+      "ci95_pct_of_evaluated": [
+        39.2,
+        42.46
+      ],
+      "pct_of_all_rows": 24.389,
+      "excluded_total": 2355,
+      "excluded_not_insert": 1422,
+      "excluded_context_build_failed": 138,
+      "excluded_gold_exec_failed": 795,
+      "pred_invalid_among_evaluated": 53,
+      "pred_exec_error_among_evaluated": 560,
+      "truncated_result_sets": 0
+    },
+    "breakdowns": {
+      "sql_complexity": {
+        "CTEs": {
+          "rows": 20,
+          "valid_sql": {
+            "count": 20,
+            "of": 20,
+            "pct": 100.0,
+            "ci95_pct": [
+              83.89,
+              100.0
+            ]
+          },
+          "normalized_exact_match": {
+            "count": 0,
+            "of": 20,
+            "pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              16.11
+            ]
+          },
+          "execution_match": {
+            "evaluated": 0,
+            "matched": 0,
+            "pct_of_evaluated": null,
+            "ci95_pct_of_evaluated": [
+              null,
+              null
+            ]
+          }
+        },
+        "aggregation": {
+          "rows": 1304,
+          "valid_sql": {
+            "count": 1279,
+            "of": 1304,
+            "pct": 98.083,
+            "ci95_pct": [
+              97.19,
+              98.7
+            ]
+          },
+          "normalized_exact_match": {
+            "count": 21,
+            "of": 1304,
+            "pct": 1.61,
+            "ci95_pct": [
+              1.06,
+              2.45
+            ]
+          },
+          "execution_match": {
+            "evaluated": 783,
+            "matched": 118,
+            "pct_of_evaluated": 15.07,
+            "ci95_pct_of_evaluated": [
+              12.74,
+              17.75
+            ]
+          }
+        },
+        "basic SQL": {
+          "rows": 2869,
+          "valid_sql": {
+            "count": 2832,
+            "of": 2869,
+            "pct": 98.71,
+            "ci95_pct": [
+              98.23,
+              99.06
+            ]
+          },
+          "normalized_exact_match": {
+            "count": 1040,
+            "of": 2869,
+            "pct": 36.25,
+            "ci95_pct": [
+              34.51,
+              38.03
+            ]
+          },
+          "execution_match": {
+            "evaluated": 1870,
+            "matched": 1210,
+            "pct_of_evaluated": 64.706,
+            "ci95_pct_of_evaluated": [
+              62.51,
+              66.84
+            ]
+          }
+        },
+        "multiple_joins": {
+          "rows": 139,
+          "valid_sql": {
+            "count": 133,
+            "of": 139,
+            "pct": 95.683,
+            "ci95_pct": [
+              90.9,
+              98.01
+            ]
+          },
+          "normalized_exact_match": {
+            "count": 0,
+            "of": 139,
+            "pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              2.69
+            ]
+          },
+          "execution_match": {
+            "evaluated": 63,
+            "matched": 2,
+            "pct_of_evaluated": 3.175,
+            "ci95_pct_of_evaluated": [
+              0.87,
+              10.86
+            ]
+          }
+        },
+        "set operations": {
+          "rows": 51,
+          "valid_sql": {
+            "count": 49,
+            "of": 51,
+            "pct": 96.078,
+            "ci95_pct": [
+              86.78,
+              98.92
+            ]
+          },
+          "normalized_exact_match": {
+            "count": 0,
+            "of": 51,
+            "pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              7.0
+            ]
+          },
+          "execution_match": {
+            "evaluated": 25,
+            "matched": 3,
+            "pct_of_evaluated": 12.0,
+            "ci95_pct_of_evaluated": [
+              4.17,
+              29.96
+            ]
+          }
+        },
+        "single join": {
+          "rows": 886,
+          "valid_sql": {
+            "count": 862,
+            "of": 886,
+            "pct": 97.291,
+            "ci95_pct": [
+              96.0,
+              98.17
+            ]
+          },
+          "normalized_exact_match": {
+            "count": 4,
+            "of": 886,
+            "pct": 0.451,
+            "ci95_pct": [
+              0.18,
+              1.16
+            ]
+          },
+          "execution_match": {
+            "evaluated": 453,
+            "matched": 46,
+            "pct_of_evaluated": 10.155,
+            "ci95_pct_of_evaluated": [
+              7.7,
+              13.28
+            ]
+          }
+        },
+        "subqueries": {
+          "rows": 386,
+          "valid_sql": {
+            "count": 366,
+            "of": 386,
+            "pct": 94.819,
+            "ci95_pct": [
+              92.13,
+              96.62
+            ]
+          },
+          "normalized_exact_match": {
+            "count": 6,
+            "of": 386,
+            "pct": 1.554,
+            "ci95_pct": [
+              0.71,
+              3.35
+            ]
+          },
+          "execution_match": {
+            "evaluated": 183,
+            "matched": 43,
+            "pct_of_evaluated": 23.497,
+            "ci95_pct_of_evaluated": [
+              17.94,
+              30.15
+            ]
+          }
+        },
+        "window functions": {
+          "rows": 196,
+          "valid_sql": {
+            "count": 187,
+            "of": 196,
+            "pct": 95.408,
+            "ci95_pct": [
+              91.5,
+              97.57
+            ]
+          },
+          "normalized_exact_match": {
+            "count": 0,
+            "of": 196,
+            "pct": 0.0,
+            "ci95_pct": [
+              0.0,
+              1.92
+            ]
+          },
+          "execution_match": {
+            "evaluated": 119,
+            "matched": 5,
+            "pct_of_evaluated": 4.202,
+            "ci95_pct_of_evaluated": [
+              1.81,
+              9.46
+            ]
+          }
+        }
+      },
+      "sql_task_type": {
+        "analytics and reporting": {
+          "rows": 5148,
+          "valid_sql": {
+            "count": 5041,
+            "of": 5148,
+            "pct": 97.922,
+            "ci95_pct": [
+              97.49,
+              98.28
+            ]
+          },
+          "normalized_exact_match": {
+            "count": 794,
+            "of": 5148,
+            "pct": 15.423,
+            "ci95_pct": [
+              14.46,
+              16.44
+            ]
+          },
+          "execution_match": {
+            "evaluated": 3208,
+            "matched": 1234,
+            "pct_of_evaluated": 38.466,
+            "ci95_pct_of_evaluated": [
+              36.8,
+              40.16
+            ]
+          }
+        },
+        "data definition": {
+          "rows": 47,
+          "valid_sql": {
+            "count": 47,
+            "of": 47,
+            "pct": 100.0,
+            "ci95_pct": [
+              92.44,
+              100.0
+            ]
+          },
+          "normalized_exact_match": {
+            "count": 11,
+            "of": 47,
+            "pct": 23.404,
+            "ci95_pct": [
+              13.6,
+              37.22
+            ]
+          },
+          "execution_match": {
+            "evaluated": 7,
+            "matched": 1,
+            "pct_of_evaluated": 14.286,
+            "ci95_pct_of_evaluated": [
+              2.57,
+              51.31
+            ]
+          }
+        },
+        "data manipulation": {
+          "rows": 583,
+          "valid_sql": {
+            "count": 567,
+            "of": 583,
+            "pct": 97.256,
+            "ci95_pct": [
+              95.59,
+              98.3
+            ]
+          },
+          "normalized_exact_match": {
+            "count": 238,
+            "of": 583,
+            "pct": 40.823,
+            "ci95_pct": [
+              36.91,
+              44.86
+            ]
+          },
+          "execution_match": {
+            "evaluated": 240,
+            "matched": 165,
+            "pct_of_evaluated": 68.75,
+            "ci95_pct_of_evaluated": [
+              62.63,
+              74.28
+            ]
+          }
+        },
+        "data retrieval": {
+          "rows": 73,
+          "valid_sql": {
+            "count": 73,
+            "of": 73,
+            "pct": 100.0,
+            "ci95_pct": [
+              95.0,
+              100.0
+            ]
+          },
+          "normalized_exact_match": {
+            "count": 28,
+            "of": 73,
+            "pct": 38.356,
+            "ci95_pct": [
+              28.05,
+              49.83
+            ]
+          },
+          "execution_match": {
+            "evaluated": 41,
+            "matched": 27,
+            "pct_of_evaluated": 65.854,
+            "ci95_pct_of_evaluated": [
+              50.55,
+              78.44
+            ]
+          }
+        }
+      }
+    }
+  }
+}

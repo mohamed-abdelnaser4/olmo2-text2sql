@@ -1,0 +1,40 @@
+{
+  "git_commit": "e20d0e03c9914a8c54f03ecde9ff76e7a9fc85f1",
+  "quantization": "Q5_K_M",
+  "route": "stock model.save_pretrained_gguf(str(dir), tokenizer, quantization_method=\"q5_k_m\")",
+  "serving_filename": "olmo2-text2sql-Q5_K_M.gguf",
+  "files": [
+    {
+      "path": "/content/gguf_export_gguf/OLMo-2-0425-1B-Instruct.Q5_K_M.gguf",
+      "size_bytes": 1074454112
+    }
+  ],
+  "seconds": 390.3,
+  "produced_file": "OLMo-2-0425-1B-Instruct.Q5_K_M.gguf",
+  "output_dirs": [
+    "/content/gguf_export",
+    "/content/gguf_export_gguf"
+  ],
+  "main_local_path": "/content/gguf_export/olmo2-text2sql-Q5_K_M.gguf",
+  "main_size_bytes": 1074454112,
+  "main_sha256": "37ae1646fcec12fa94b3f3ac6999f1dfbb0ec0fdad768f173617f9900aa260bb",
+  "metadata_checks": {
+    "architecture": "olmo2",
+    "file_type": 17,
+    "file_type_name": "Q5_K_M",
+    "chat_template_embedded": true,
+    "chat_template_chars": 508,
+    "chat_template_has_olmo2_markers": true,
+    "chat_template_head": "{{ bos_token }}{% for message in messages %}{% if message['role'] == 'system' %}{{ '<|system|>\n' + message['content'] + '\n' }}{% elif message['role'] == 'user' %}{{ '<|user|>\n' + m",
+    "chat_template_matches_tokenizer": true
+  },
+  "serving_repo_url": "https://huggingface.co/m-saied-58/olmo2-text2sql",
+  "serving_repo_files_before_upload": [
+    ".gitattributes",
+    "olmo2-text2sql-Q5_K_M.gguf"
+  ],
+  "serving_repo_files_after_upload": [
+    ".gitattributes",
+    "olmo2-text2sql-Q5_K_M.gguf"
+  ]
+}
