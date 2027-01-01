@@ -7,7 +7,7 @@ param environmentName string = 'olmo2-sql'
 param location string = resourceGroup().location
 
 @description('Container image (linux/amd64) with an explicit version tag. Never latest.')
-param containerImage string = 'ghcr.io/mohamedabdelnaser4/olmo2-text2sql:v1'
+param containerImage string = 'ghcr.io/mohamed-abdelnaser4/olmo2-text2sql:v1'
 
 @description('Hugging Face repo holding the single Q5_K_M GGUF.')
 param hfRepo string = 'm-saied-58/olmo2-text2sql'

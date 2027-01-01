@@ -75,7 +75,7 @@ execution errors, 1,456 execution mismatches, 632 format-only differences, and
 | Probes | Startup `GET /health` (initial delay 60 s, period 60 s, timeout 5 s, failure threshold 10); Readiness (5 s / 10 s / 5 s / 3); Liveness (60 s / 60 s / 5 s / 10) |
 | Rate limit | 10 requests/minute per client IP; second concurrent request gets `429` |
 | API key | none (public portfolio demo) |
-| Container image | `ghcr.io/mohamedabdelnaser4/olmo2-text2sql:v1` (public, built locally, pushed manually by the user) |
+| Container image | `ghcr.io/mohamed-abdelnaser4/olmo2-text2sql:v1` (public, built locally, pushed manually by the user) |
 | Image size | 223.2 MiB (local `linux/amd64` build; no model files in the image) |
 
 The replica's local disk is ephemeral: with min replicas 0, every cold start
@@ -297,16 +297,16 @@ it ran is recorded in `results/`.
 # Build for Azure's architecture and load it into the local Docker daemon.
 # Do NOT add --push here.
 docker buildx build --platform linux/amd64 -f service/Dockerfile \
-  -t ghcr.io/mohamedabdelnaser4/olmo2-text2sql:v1 --load .
+  -t ghcr.io/mohamed-abdelnaser4/olmo2-text2sql:v1 --load .
 
 # Must print linux/amd64. If Container Apps rejects the manifest,
 # rebuild adding --provenance=false.
-docker image inspect ghcr.io/mohamedabdelnaser4/olmo2-text2sql:v1 \
+docker image inspect ghcr.io/mohamed-abdelnaser4/olmo2-text2sql:v1 \
   --format '{{.Os}}/{{.Architecture}}'
 
 # Run it locally (downloads the GGUF on first start; needs internet).
 docker run --cpus=4 --memory=8g -p 8080:8080 \
-  ghcr.io/mohamedabdelnaser4/olmo2-text2sql:v1
+  ghcr.io/mohamed-abdelnaser4/olmo2-text2sql:v1
 
 curl -s http://localhost:8080/health
 curl -s -X POST http://localhost:8080/generate \
@@ -321,7 +321,7 @@ the token:
 
 ```bash
 echo $CR_PAT | docker login ghcr.io -u mohamedabdelnaser4 --password-stdin
-docker push ghcr.io/mohamedabdelnaser4/olmo2-text2sql:v1
+docker push ghcr.io/mohamed-abdelnaser4/olmo2-text2sql:v1
 ```
 
 The image is public, so Container Apps pulls it without credentials. If the
@@ -339,7 +339,7 @@ the ARM REST API with `azd auth token`:
 AZURE_ENV_NAME=olmo2-sql \
 AZURE_LOCATION=uaenorth \
 AZURE_SUBSCRIPTION_ID=<subscription-id> \
-CONTAINER_IMAGE=ghcr.io/mohamedabdelnaser4/olmo2-text2sql:v1 \
+CONTAINER_IMAGE=ghcr.io/mohamed-abdelnaser4/olmo2-text2sql:v1 \
 bash infra/deploy.sh
 ```
 
